@@ -1,0 +1,13 @@
+FITLOG — PATCH PER INSTALLAZIONE PWA
+
+Carica questi 4 file nella cartella principale (root) del repository GitHub:
+- manifest.webmanifest (sostituisce quello esistente)
+- sw.js (sostituisce quello esistente)
+- icon-192.png (nuovo)
+- icon-512.png (nuovo)
+
+Non sostituire index.html e non eliminare gli altri file.
+Dopo il caricamento, attendi il nuovo deploy di GitHub Pages.
+Poi apri FitLog in Chrome, ricarica la pagina e riprova dal menu ⋮ > Installa app.
+
+I dati degli allenamenti sono conservati nel localStorage del browser e questi file non li modificano.
