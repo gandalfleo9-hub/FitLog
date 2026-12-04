@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><link rel="manifest" href="manifest.webmanifest">
+<title>FitLog — Allenamenti</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#1d2941;--line:#2a3855;--txt:#f2f5fb;--muted:#9ba9c2;--accent:#8bdbb0;--red:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 12px;max-width:900px;margin:auto}h1{font-size:25px;margin:0}header p{margin:5px 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 14px;position:sticky;top:0;background:#0b1020ed;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 13px;border-radius:12px;font-weight:650}
+nav button.active{background:var(--accent);color:#102018;border-color:var(--accent)}
+main{max-width:900px;margin:auto;padding:15px 14px 90px}.view{display:none}.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px}
+h2{font-size:19px;margin:2px 0 13px}h3{font-size:15px;margin:0 0 9px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,textarea{width:100%;background:#0d1528;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+button,.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#102018;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+button.danger{background:#4a2530;color:#ffd9df}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel2);padding:12px;border-radius:12px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.exercise{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}
+.setrow{display:grid;grid-template-columns:32px 1fr 1fr 1fr 34px;gap:6px;align-items:center;margin:7px 0}
+.setrow input{padding:9px;text-align:center}.setrow .small{text-align:center}
+.pill{display:inline-block;background:#263650;color:#b9c9e2;padding:4px 8px;border-radius:20px;font-size:11px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:43px;background:var(--panel2);border-radius:9px;text-align:center;padding:7px 2px;font-size:12px}.day.hit{outline:2px solid var(--accent);color:var(--accent);font-weight:800}.day.today{background:#30445e}
+canvas{width:100%;height:210px;background:#0d1528;border-radius:12px}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(92vw,520px)}dialog::backdrop{background:#0009}
+@media(min-width:650px){main{padding-top:22px}.grid2.formgrid{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><h1>FitLog <span class="pill">offline</span></h1><p>Le tue schede, le sessioni e i progressi. I dati restano su questo dispositivo.</p></header>
+<nav>
+<button class="active" data-tab="home">Panoramica</button><button data-tab="plans">Schede</button><button data-tab="train">Allenamento</button><button data-tab="history">Storico</button><button data-tab="calendar">Calendario</button><button data-tab="library">Esercizi</button>
+</nav>
+<main>
+<section id="home" class="view active">
+<div class="grid3">
+<div class="stat"><b id="nSessions">0</b><span>SESSIONI TOTALI</span></div>
+<div class="stat"><b id="nPlans">0</b><span>SCHEDE</span></div>
+<div class="stat"><b id="lastDate">—</b><span>ULTIMO ALLENAMENTO</span></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>Benvenuto</h2><p class="muted">Crea una scheda, avvia una sessione e registra serie, ripetizioni e carichi. I dati vengono salvati automaticamente.</p><div class="row"><button onclick="tab('plans')">Crea una scheda</button><button class="secondary" onclick="tab('train')">Registra allenamento</button></div></div>
+<div class="card"><h3>Ultime sessioni</h3><div id="recent"></div></div>
+<div class="card"><h3>Backup dei dati</h3><p class="small">Esporta periodicamente un file JSON per non perdere i tuoi dati o trasferirli su un altro dispositivo.</p><div class="row"><button onclick="backup()">Esporta backup</button><label class="btn secondary" style="display:inline-block;margin:0">Importa backup<input type="file" accept="application/json" onchange="restore(event)" hidden></label></div></div>
+</section>
+<section id="plans" class="view">
+<div class="row between"><h2>Le mie schede</h2><button onclick="newPlan()">+ Nuova scheda</button></div><div id="planList"></div>
+</section>
+<section id="train" class="view">
+<h2>Registra allenamento</h2>
+<div class="card">
+<label>Data</label><input id="sessionDate" type="date">
+<label>Scheda</label><select id="sessionPlan" onchange="loadPlanExercises()"></select>
+<div id="sessionExercises"></div>
+<div class="row"><button class="secondary" onclick="addSessionExercise()">+ Aggiungi esercizio</button><button onclick="saveSession()">Salva allenamento</button></div>
+</div>
+</section>
+<section id="history" class="view"><h2>Storico allenamenti</h2><div id="historyList"></div><div class="card"><h3>Andamento di un esercizio</h3><label>Seleziona esercizio</label><select id="progressExercise" onchange="drawProgress()"></select><canvas id="chart" width="700" height="250"></canvas><p class="small">Grafico del carico massimo registrato per sessione.</p></div></section>
+<section id="calendar" class="view"><div class="row between"><button class="secondary" onclick="changeMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="secondary" onclick="changeMonth(1)">›</button></div><div class="calendar" id="calendarGrid"></div><div class="card" style="margin-top:13px"><h3 id="dayTitle">Seleziona un giorno</h3><div id="daySessions" class="muted small">Tocca una data per vedere gli allenamenti.</div></div></section>
+<section id="library" class="view">
+<div class="row between"><h2>Database esercizi</h2><button onclick="editExercise()">+ Aggiungi</button></div>
+<label>Cerca</label><input id="exerciseSearch" placeholder="Nome o muscolo..." oninput="renderLibrary()">
+<div id="exerciseList"></div>
+</section>
+</main>
+<dialog id="modal"><form method="dialog" id="modalForm"><h2 id="modalTitle">Modifica</h2><div id="modalBody"></div><div class="row" style="margin-top:16px"><button type="button" class="secondary" onclick="modal.close()">Annulla</button><button type="submit">Salva</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const defaults=[
+['Panca piana bilanciere','Petto','Bilanciere'],['Panca inclinata manubri','Petto','Manubri'],['Croci ai cavi','Petto','Cavi'],['Lat machine','Schiena','Macchina'],['Rematore bilanciere','Schiena','Bilanciere'],['Pulley basso','Schiena','Cavi'],['Military press','Spalle','Bilanciere'],['Alzate laterali','Spalle','Manubri'],['Curl bilanciere','Bicipiti','Bilanciere'],['Curl manubri','Bicipiti','Manubri'],['Push down','Tricipiti','Cavi'],['French press','Tricipiti','Manubrio'],['Squat','Gambe','Bilanciere'],['Leg press','Gambe','Macchina'],['Leg curl','Gambe','Macchina'],['Stacco rumeno','Gambe','Bilanciere'],['Calf raise','Polpacci','Macchina'],['Plank','Addome','Corpo libero'],['Crunch','Addome','Corpo libero']
+];
+let db=JSON.parse(localStorage.getItem('fitlog-v1')||'null')||{exercises:defaults.map(([name,muscle,equipment])=>({id:uid(),name,muscle,equipment})),plans:[],sessions:[]};
+function save(){localStorage.setItem('fitlog-v1',JSON.stringify(db));renderAll()}
+function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='calendar')renderCalendar();if(name==='train')initTrain();if(name==='history')renderHistory()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function openModal(title,body,onSave){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').showModal();$('modalForm').onsubmit=e=>{e.preventDefault();onSave();$('modal').close()}}
+function newPlan(){openModal('Nuova scheda',`<label>Nome scheda</label><input id="pname" required placeholder="Es. Upper A"><label>Note</label><textarea id="pnotes" placeholder="Facoltativo"></textarea>`,()=>{db.plans.push({id:uid(),name:$('pname').value.trim(),notes:$('pnotes').value,exerciseIds:[]});save()})}
+function editPlan(id){let p=db.plans.find(x=>x.id===id);openModal('Modifica scheda',`<label>Nome</label><input id="pname" value="${esc(p.name)}" required><label>Note</label><textarea id="pnotes">${esc(p.notes||'')}</textarea>`,()=>{p.name=$('pname').value.trim();p.notes=$('pnotes').value;save()})}
+function planExercises(id){let p=db.plans.find(x=>x.id===id);openModal('Aggiungi esercizi',`<p class="small">Seleziona gli esercizi da inserire in ${esc(p.name)}.</p><input id="pickSearch" placeholder="Filtra esercizi" oninput="filterPick()"><div id="pickList" style="max-height:48vh;overflow:auto">${db.exercises.map(e=>`<label><input type="checkbox" value="${e.id}" ${p.exerciseIds.includes(e.id)?'checked':''} style="width:auto;margin-right:8px">${esc(e.name)} <span class="small">· ${esc(e.muscle)}</span></label>`).join('')}</div>`,()=>{p.exerciseIds=[...$('pickList').querySelectorAll('input:checked')].map(x=>x.value);save()})}
+function filterPick(){let q=$('pickSearch').value.toLowerCase();$('pickList').querySelectorAll('label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?'block':'none')}
+function deletePlan(id){if(confirm('Eliminare questa scheda?')){db.plans=db.plans.filter(p=>p.id!==id);save()}}
+function renderPlans(){$('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between"><div><h3>${esc(p.name)}</h3><span class="small">${p.exerciseIds.length} esercizi</span></div><span class="pill">Scheda</span></div><p class="small">${esc(p.notes||'')}</p><div class="small">${p.exerciseIds.map(id=>db.exercises.find(e=>e.id===id)?.name).filter(Boolean).map(esc).join(' · ')||'Nessun esercizio'}</div><div class="row" style="margin-top:12px"><button onclick="planExercises('${p.id}')">Esercizi</button><button class="secondary" onclick="editPlan('${p.id}')">Modifica</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="card muted">Non hai ancora creato schede.</div>'}
+function editExercise(id){let e=db.exercises.find(x=>x.id===id)||{name:'',muscle:'',equipment:''};openModal(id?'Modifica esercizio':'Nuovo esercizio',`<label>Nome esercizio</label><input id="ename" value="${esc(e.name)}" required><label>Gruppo muscolare</label><input id="emuscle" value="${esc(e.muscle)}" placeholder="Es. Petto"><label>Attrezzatura</label><input id="eequip" value="${esc(e.equipment)}" placeholder="Es. Manubri">`,()=>{let v={name:$('ename').value.trim(),muscle:$('emuscle').value.trim(),equipment:$('eequip').value.trim()};if(id)Object.assign(e,v);else db.exercises.push({id:uid(),...v});save()})}
+function delExercise(id){if(confirm('Eliminare esercizio dal database? Le sessioni già salvate restano nello storico.')){db.exercises=db.exercises.filter(e=>e.id!==id);db.plans.forEach(p=>p.exerciseIds=p.exerciseIds.filter(x=>x!==id));save()}}
+function renderLibrary(){let q=($('exerciseSearch')?.value||'').toLowerCase();let xs=db.exercises.filter(e=>(e.name+' '+e.muscle+' '+e.equipment).toLowerCase().includes(q));$('exerciseList').innerHTML=xs.map(e=>`<div class="item row between"><div><b>${esc(e.name)}</b><div class="small">${esc(e.muscle)} · ${esc(e.equipment)}</div></div><div class="row"><button class="secondary" onclick="editExercise('${e.id}')">✎</button><button class="danger" onclick="delExercise('${e.id}')">×</button></div></div>`).join('')||'<p class="muted">Nessun esercizio trovato.</p>'}
+function initTrain(){$('sessionDate').value=$('sessionDate').value||today();$('sessionPlan').innerHTML='<option value="">Allenamento libero</option>'+db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(!$('sessionExercises').children.length)loadPlanExercises()}
+function loadPlanExercises(){let p=db.plans.find(x=>x.id===$('sessionPlan').value);$('sessionExercises').innerHTML='';(p?p.exerciseIds:[]).forEach(id=>addSessionExercise(id))}
+function addSessionExercise(id){let e=db.exercises.find(x=>x.id===id);let wrap=document.createElement('div');wrap.className='exercise';let options=db.exercises.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.name)}</option>`).join('');wrap.innerHTML=`<div class="row between"><select class="exselect" style="flex:1"><option value="">Scegli esercizio</option>${options}</select><button class="danger" type="button" onclick="this.closest('.exercise').remove()">×</button></div><div class="setrows"><div class="setrow"><span class="small">#</span><span class="small">Kg</span><span class="small">Rep</span><span class="small">Note</span><span></span></div></div><button class="secondary" type="button" onclick="addSet(this)">+ Serie</button><label>Note esercizio</label><input class="exnote" placeholder="Facoltativo">`; $('sessionExercises').appendChild(wrap);addSet(wrap.querySelector('button.secondary'))}
+function addSet(btn){let rows=btn.parentElement.querySelector('.setrows');let n=rows.querySelectorAll('.setrow').length;let r=document.createElement('div');r.className='setrow';r.innerHTML=`<span class="small">${n}</span><input type="number" min="0" step=".5" placeholder="Kg"><input type="number" min="0" step="1" placeholder="Rep"><input placeholder="Note"><button class="danger" type="button" onclick="this.parentElement.remove()">×</button>`;rows.appendChild(r)}
+function saveSession(){let exercises=[...$('sessionExercises').querySelectorAll('.exercise')].map(w=>({exerciseId:w.querySelector('.exselect').value,sets:[...w.querySelectorAll('.setrow')].slice(1).map(r=>({kg:r.children[1].value, reps:r.children[2].value,note:r.children[3].value})).filter(s=>s.kg||s.reps),note:w.querySelector('.exnote').value})).filter(e=>e.exerciseId);if(!exercises.length){alert('Aggiungi almeno un esercizio.');return}db.sessions.push({id:uid(),date:$('sessionDate').value||today(),planId:$('sessionPlan').value,exercises});save();$('sessionExercises').innerHTML='';$('sessionPlan').value='';alert('Allenamento salvato!');}
+function renderHistory(){let sorted=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date));$('historyList').innerHTML=sorted.map(s=>`<div class="card"><div class="row between"><b>${fmt(s.date)}</b><span class="pill">${esc(db.plans.find(p=>p.id===s.planId)?.name||'Allenamento libero')}</span></div>${s.exercises.map(e=>`<div class="item"><b>${esc(db.exercises.find(x=>x.id===e.exerciseId)?.name||'Esercizio eliminato')}</b><div class="small">${e.sets.map((x,i)=>`${i+1}) ${x.kg||'—'} kg × ${x.reps||'—'} rep`).join(' · ')}</div>${e.note?`<div class="small">${esc(e.note)}</div>`:''}</div>`).join('')}<button class="danger" onclick="deleteSession('${s.id}')">Elimina sessione</button></div>`).join('')||'<div class="card muted">Nessun allenamento registrato.</div>';let ids=[...new Set(db.sessions.flatMap(s=>s.exercises.map(e=>e.exerciseId)))];$('progressExercise').innerHTML=ids.map(id=>`<option value="${id}">${esc(db.exercises.find(e=>e.id===id)?.name||'Esercizio')}</option>`).join('');drawProgress()}
+function deleteSession(id){if(confirm('Eliminare questa sessione?')){db.sessions=db.sessions.filter(s=>s.id!==id);save()}}
+function drawProgress(){let c=$('chart');if(!c)return;let ctx=c.getContext('2d'),id=$('progressExercise').value;ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#40516e';ctx.beginPath();ctx.moveTo(42,15);ctx.lineTo(42,220);ctx.lineTo(680,220);ctx.stroke();let pts=db.sessions.filter(s=>s.exercises.some(e=>e.exerciseId===id)).sort((a,b)=>a.date.localeCompare(b.date)).map(s=>({date:s.date,val:Math.max(0,...s.exercises.filter(e=>e.exerciseId===id).flatMap(e=>e.sets.map(x=>Number(x.kg)||0)))}));if(!pts.length){ctx.fillStyle='#9ba9c2';ctx.fillText('Registra sessioni per visualizzare i progressi',65,110);return}let max=Math.max(1,...pts.map(p=>p.val))*1.15;ctx.strokeStyle='#8bdbb0';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>{let x=48+(i/Math.max(1,pts.length-1))*620,y=210-(p.val/max)*175;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();pts.forEach((p,i)=>{let x=48+(i/Math.max(1,pts.length-1))*620,y=210-(p.val/max)*175;ctx.fillStyle='#8bdbb0';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f2f5fb';ctx.font='12px sans-serif';ctx.fillText(p.val+'kg',x-12,y-10)})}
+let month=new Date(),selectedDay='';
+function changeMonth(n){month.setMonth(month.getMonth()+n);renderCalendar()}
+function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();$('monthTitle').textContent=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'}).format(month);let first=new Date(y,m,1).getDay(),offset=(first+6)%7,days=new Date(y,m+1,0).getDate(),hits=new Set(db.sessions.map(s=>s.date));let names=['L','M','M','G','V','S','D'];$('calendarGrid').innerHTML=names.map(n=>`<div class="small" style="text-align:center;padding:5px">${n}</div>`).join('')+Array(offset).fill('<div></div>').join('')+Array.from({length:days},(_,i)=>{let d=`${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`;return `<div class="day ${hits.has(d)?'hit':''} ${d===today()?'today':''}" onclick="selectDay('${d}')">${i+1}${hits.has(d)?' •':''}</div>`}).join('')}
+function selectDay(d){selectedDay=d;$('dayTitle').textContent=fmt(d);let ss=db.sessions.filter(s=>s.date===d);$('daySessions').innerHTML=ss.length?ss.map(s=>s.exercises.map(e=>esc(db.exercises.find(x=>x.id===e.exerciseId)?.name||'Esercizio')).join(', ')).join('<hr>'):'Nessun allenamento in questa data.'}
+function renderHome(){$('nSessions').textContent=db.sessions.length;$('nPlans').textContent=db.plans.length;$('lastDate').textContent=db.sessions.length?fmt([...db.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0].date):'—';$('recent').innerHTML=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(s=>`<div class="item"><b>${fmt(s.date)}</b><div class="small">${s.exercises.length} esercizi · ${esc(db.plans.find(p=>p.id===s.planId)?.name||'Allenamento libero')}</div></div>`).join('')||'<p class="small">Ancora nessuna sessione registrata.</p>'}
+function renderAll(){renderHome();renderPlans();renderLibrary();if($('history').classList.contains('active'))renderHistory();if($('calendar').classList.contains('active'))renderCalendar()}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='fitlog-backup-'+today()+'.json';a.click();URL.revokeObjectURL(u)}
+function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.exercises||!x.plans||!x.sessions)throw 0;if(confirm('Sostituire tutti i dati presenti con il backup?')){db=x;save();alert('Backup importato.')}}catch(e){alert('File di backup non valido.')}};r.readAsText(f)}
+$('sessionDate').value=today();renderAll();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
