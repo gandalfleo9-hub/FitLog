@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#090708">
 <link rel="manifest" href="manifest.webmanifest">
 <title>FitLog</title>
 <style>
-:root{--bg:#0b1020;--panel:#151d31;--panel2:#1d2941;--line:#2a3855;--txt:#f2f5fb;--muted:#9ba9c2;--accent:#8bdbb0;--red:#ff8c8c;--blue:#8eb8ff}
+:root{--bg:#090708;--panel:#151012;--panel2:#211619;--line:#43262e;--txt:#f2edef;--muted:#ad9da2;--accent:#793747;--accent2:#512632;--red:#b56b7b;--blue:#a77b89}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:18px 16px 10px;max-width:900px;margin:auto}h1{font-size:25px;margin:0}header p{margin:4px 0;color:var(--muted);font-size:13px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 12px;position:sticky;top:0;background:#0b1020ed;z-index:5;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 12px;position:sticky;top:0;background:#090708ed;z-index:5;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 nav button{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:11px 8px;border-radius:12px;font-weight:700}
-nav button.active{background:var(--accent);color:#102018;border-color:var(--accent)}
+nav button.active{background:#512632;color:#f5e9ec;border-color:#79404f}
 main{max-width:760px;margin:auto;padding:15px 13px 90px}.view{display:none}.view.active{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
 h2{font-size:19px;margin:2px 0 13px}h3{font-size:15px;margin:0 0 8px}
@@ -20,13 +20,13 @@ h2{font-size:19px;margin:2px 0 13px}h3{font-size:15px;margin:0 0 8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
 input,select,textarea{width:100%;background:#0d1528;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;min-width:0}
 label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
-button,.btn{border:0;border-radius:11px;padding:11px 13px;background:var(--accent);color:#102018;font-weight:700;font-size:14px;cursor:pointer}
-button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
-button.danger{background:#4a2530;color:#ffd9df}button.blue{background:#243c60;color:#d9e8ff}
+button,.btn{border:1px solid #633342;border-radius:11px;padding:11px 13px;background:#512632;color:#f1e7ea;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#211619;border:1px solid var(--line);color:var(--txt)}
+button.danger{background:#2b171d;border-color:#633342;color:#d9aab5}button.blue{background:#302027;border-color:#68404b;color:#e3cbd1}
 button:disabled{opacity:.45}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.stat{background:var(--panel2);padding:13px;border-radius:12px;min-width:0}.stat b{font-size:25px;display:block}.stat span{font-size:11px;color:var(--muted);letter-spacing:.04em}
-.pill{display:inline-block;background:#263650;color:#b9c9e2;padding:4px 8px;border-radius:20px;font-size:11px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:12px;min-width:0}.stat b{font-size:25px;display:block}.stat span{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.pill{display:inline-block;background:#38232a;color:#d7b8c0;padding:4px 8px;border-radius:20px;font-size:11px}
 .action{width:100%;text-align:left;padding:15px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:center}
 .action span{font-size:12px;opacity:.75;font-weight:500}
 .item{padding:11px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
@@ -36,8 +36,9 @@ button:disabled{opacity:.45}
 .calendar-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .weekday{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
 .day{min-height:48px;background:var(--panel2);border-radius:9px;text-align:center;padding:7px 2px;font-size:12px;border:1px solid transparent}
-.day.hit{border-color:var(--accent)}.day.planned:after{content:"•";display:block;color:var(--blue);font-size:16px;line-height:10px}.day.done:after{content:"•";display:block;color:var(--accent);font-size:16px;line-height:10px}.day.selected{background:#30445e;border-color:var(--accent)}
+.day.hit{border-color:var(--accent)}.day.planned:after{content:"•";display:block;color:var(--blue);font-size:16px;line-height:10px}.day.done:after{content:"•";display:block;color:var(--accent);font-size:16px;line-height:10px}.day.selected{background:#43232d;border-color:#965568}
 dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(92vw,520px)}dialog::backdrop{background:#0009}
+.create-plan{width:100%;margin:0 0 14px}.close-record{padding:8px 11px;font-size:12px}#recordCard[hidden]{display:none}
 .empty{padding:16px;text-align:center;color:var(--muted);background:var(--panel);border-radius:12px}
 @media(max-width:390px){.exercise-grid{gap:5px}.exercise-grid input{font-size:14px;padding:9px 4px}.day{min-height:42px}}
 </style>
@@ -54,15 +55,9 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
   <div class="stats">
     <div class="stat"><b id="nSessions">0</b><span>SESSIONI TOTALI</span></div>
     <div class="stat"><b id="nPlans">0</b><span>SCHEDE</span></div>
+    <div class="stat"><b id="lastWorkout">—</b><span>ULTIMA SESSIONE</span><div id="lastWorkoutName" class="small" style="margin-top:5px">Nessuna sessione</div></div>
+    <div class="stat"><b id="nextSession">—</b><span>PROSSIMA SESSIONE</span><div id="nextSessionName" class="small" style="margin-top:5px">Nessuna programmata</div></div>
   </div>
-  <div class="card" style="margin-top:10px">
-    <h3>Ultimo allenamento</h3>
-    <div id="lastWorkout" class="muted">Nessun allenamento registrato</div>
-  </div>
-  <h2 style="margin-top:20px">Cosa vuoi fare?</h2>
-  <button class="action" onclick="openPlanCreator()">＋ Crea una scheda <span>Nuova routine</span></button>
-  <button class="action" onclick="goRecord()">＋ Registra un allenamento <span>Inserisci i risultati</span></button>
-  <button class="action" onclick="backup()">⇩ Backup <span>Esporta i tuoi dati</span></button>
   <div class="card">
     <div class="row between"><h3>Backup e ripristino</h3><span class="pill">JSON</span></div>
     <p class="small">Esporta una copia dei tuoi dati oppure importa un backup precedente.</p>
@@ -74,10 +69,10 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 </section>
 
 <section id="plans" class="view">
-  <div class="row between"><h2>Le mie schede</h2><button onclick="openPlanCreator()">＋ Crea</button></div>
+  <h2>Le mie schede</h2><button class="create-plan" onclick="openPlanCreator()">＋ Crea una scheda</button>
   <div id="planList"></div>
-  <div class="card" id="recordCard">
-    <h2>Registra un allenamento</h2>
+  <div class="card" id="recordCard" hidden>
+    <div class="row between"><h2>Registra sessione</h2><button type="button" class="secondary close-record" onclick="closeRecord()">Chiudi ✕</button></div>
     <label>Data allenamento</label><input id="sessionDate" type="date">
     <label>Seleziona la scheda</label><select id="sessionPlan" onchange="loadPlanExercises()"><option value="">Scegli una scheda</option></select>
     <div id="sessionExercises"></div>
@@ -134,8 +129,9 @@ function renderPlans(){
  $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between"><div><h3>${esc(p.name)}</h3><span class="small">${(p.exerciseIds||[]).length} esercizi</span></div><span class="pill">Scheda</span></div><div class="small" style="margin:8px 0">${(p.exerciseIds||[]).map(id=>esc(db.exercises.find(e=>e.id===id)?.name||'')).filter(Boolean).join(' · ')||'Nessun esercizio selezionato'}</div><div class="row"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="secondary" onclick="openPlanCreator('${p.id}')">Modifica</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea”.</div>';
  $('sessionPlan').innerHTML='<option value="">Scegli una scheda</option>'+db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
 }
-function selectPlan(id){$('sessionPlan').value=id;loadPlanExercises();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
-function goRecord(){tab('plans');$('sessionDate').value=today();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function selectPlan(id){$('sessionPlan').value=id;$('sessionDate').value=today();$('recordCard').hidden=false;loadPlanExercises();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeRecord(){$('recordCard').hidden=true;$('sessionExercises').innerHTML='';$('sessionPlan').value=''}
+function goRecord(){tab('plans');if(db.plans.length)selectPlan(db.plans[0].id)}
 function loadPlanExercises(){
  let p=db.plans.find(x=>x.id===$('sessionPlan').value);$('sessionExercises').innerHTML='';
  if(!p)return;
@@ -160,12 +156,16 @@ function saveSession(){
  let date=$('sessionDate').value||today();
  db.sessions.push({id:uid(),date,planId:p.id,exercises});
  db.scheduled=db.scheduled.filter(x=>!(x.date===date&&x.planId===p.id));
- save();$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();alert('Allenamento salvato!');
+ save();$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('recordCard').hidden=true;alert('Sessione salvata!');
 }
 function renderHome(){
  $('nSessions').textContent=db.sessions.length;$('nPlans').textContent=db.plans.length;
  let last=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
- $('lastWorkout').innerHTML=last?`<b>${fmt(last.date)}</b><div style="margin-top:4px">${esc(db.plans.find(p=>p.id===last.planId)?.name||'Allenamento')}</div>`:'Nessun allenamento registrato';
+ $('lastWorkout').textContent=last?fmt(last.date):'—';
+ $('lastWorkoutName').textContent=last?(db.plans.find(p=>p.id===last.planId)?.name||'Sessione'):'Nessuna sessione';
+ let next=[...(db.scheduled||[])].filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ $('nextSession').textContent=next?fmt(next.date):'—';
+ $('nextSessionName').textContent=next?(db.plans.find(p=>p.id===next.planId)?.name||'Sessione'):'Nessuna programmata';
 }
 let calDate=new Date(),selectedDate=today();
 function changeMonth(n){calDate.setMonth(calDate.getMonth()+n);renderCalendar()}

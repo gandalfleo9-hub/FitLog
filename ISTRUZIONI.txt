@@ -1,13 +1,6 @@
-FitLog v2 - aggiornamento app
-
+FitLog - aggiornamento grafico e interfaccia
 1. Estrai questo ZIP.
-2. Nel repository GitHub gandalfleo9-hub/FitLog, carica e sostituisci i file nella ROOT:
-   index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png.
-3. Conferma con Commit changes e attendi il completamento di GitHub Pages.
-4. Riapri FitLog e ricarica la pagina.
-
-DATI: la nuova versione continua a usare localStorage con chiave fitlog-v1.
-Non cancellare i dati del sito o la memoria del browser.
-Prima dell'aggiornamento, se possibile, esporta un backup dalla versione attuale.
-Le schede, le sessioni e gli esercizi esistenti vengono mantenuti. I nuovi appuntamenti
-programmati vengono salvati nel campo scheduled e inclusi nei backup JSON.
+2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
+3. Esegui Commit changes e attendi il deploy di GitHub Pages.
+4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
+I dati salvati in localStorage non vengono cancellati da questo aggiornamento. Non cancellare i dati del sito/browser.
