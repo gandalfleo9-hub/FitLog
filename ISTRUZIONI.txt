@@ -1,13 +1,13 @@
-FITLOG — PATCH PER INSTALLAZIONE PWA
+FitLog v2 - aggiornamento app
 
-Carica questi 4 file nella cartella principale (root) del repository GitHub:
-- manifest.webmanifest (sostituisce quello esistente)
-- sw.js (sostituisce quello esistente)
-- icon-192.png (nuovo)
-- icon-512.png (nuovo)
+1. Estrai questo ZIP.
+2. Nel repository GitHub gandalfleo9-hub/FitLog, carica e sostituisci i file nella ROOT:
+   index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png.
+3. Conferma con Commit changes e attendi il completamento di GitHub Pages.
+4. Riapri FitLog e ricarica la pagina.
 
-Non sostituire index.html e non eliminare gli altri file.
-Dopo il caricamento, attendi il nuovo deploy di GitHub Pages.
-Poi apri FitLog in Chrome, ricarica la pagina e riprova dal menu ⋮ > Installa app.
-
-I dati degli allenamenti sono conservati nel localStorage del browser e questi file non li modificano.
+DATI: la nuova versione continua a usare localStorage con chiave fitlog-v1.
+Non cancellare i dati del sito o la memoria del browser.
+Prima dell'aggiornamento, se possibile, esporta un backup dalla versione attuale.
+Le schede, le sessioni e gli esercizi esistenti vengono mantenuti. I nuovi appuntamenti
+programmati vengono salvati nel campo scheduled e inclusi nei backup JSON.
