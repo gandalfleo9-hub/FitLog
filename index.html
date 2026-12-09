@@ -50,9 +50,6 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .ex-row.managed-ex-item input:first-child,.ex-row.add-ex input:first-child{grid-column:auto}
 .plan-ex-row{display:flex;gap:8px;align-items:center;padding:5px 3px;border-bottom:1px solid #43262e66}
 .plan-ex-row>span{flex:1;min-width:0}
-.order-controls{display:flex;flex-direction:row;gap:4px;margin-left:auto;flex:none}
-.order-btn{width:26px;height:24px;min-height:24px;padding:0;border-radius:6px;font-size:12px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0}
-.order-btn:disabled{opacity:.22}
 .summary-ex-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;will-change:transform}
 .summary-ex-row .summary-ex-text{flex:1;min-width:0}
 .sortable-container{position:relative;overflow:hidden}
@@ -60,6 +57,8 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .drag-item.is-dragging{z-index:20;box-shadow:0 8px 20px #0009;background:#2b1920;border-color:#965568;border-radius:9px}
 .drag-handle{width:30px;height:28px;min-height:28px;padding:0;border-radius:7px;background:#211619;border:1px solid var(--line);color:#d7b8c0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:0}
 .drag-handle:active,.dragging-handle{cursor:grabbing;background:#512632;border-color:#965568;color:#f5e9ec}
+.drag-handle{-webkit-touch-callout:none}.drag-handle.holding{background:#512632;border-color:#965568;color:#f5e9ec;transform:scale(1.15);transition:transform .8s ease,background .8s ease}
+.exercise input::placeholder{color:#6f6166;opacity:1}.exercise input:focus::placeholder{color:transparent}
 .ex-del{width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:14px;letter-spacing:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:390px){.exercise-grid{gap:5px}.exercise-grid input{font-size:14px;padding:9px 4px}.day{min-height:42px}}
 </style>
@@ -68,7 +67,7 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 <header><h1><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="22" width="26" height="4" rx="2" fill="#d7b8c0"/><rect x="9" y="14" width="6" height="20" rx="2" fill="#a14a60"/><rect x="33" y="14" width="6" height="20" rx="2" fill="#a14a60"/><rect x="4" y="18" width="5" height="12" rx="2" fill="#793747"/><rect x="39" y="18" width="5" height="12" rx="2" fill="#793747"/></svg>FitLog</h1></header>
 <nav>
 <button class="active" data-tab="home">Home</button>
-<button data-tab="plans">Scheda e allenamenti</button>
+<button data-tab="plans">Scheda</button>
 <button data-tab="calendar">Calendario</button>
 </nav>
 <main>
@@ -95,11 +94,11 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 </section>
 
 <section id="plans" class="view">
-  <h2>Le mie schede</h2><div class="plan-actions"><button onclick="openPlanCreator()">Crea scheda</button><button onclick="openRecord()">Registra allenamento</button></div>
+  <div class="plan-actions"><button onclick="openPlanCreator()">Crea/modifica</button><button onclick="openRecord()">Registra allenamento</button></div>
   <div id="planList"></div>
   <div class="card" id="recordCard" hidden>
     <div class="row between"><h2>Registra sessione</h2><button type="button" class="secondary close-record" onclick="closeRecord()">Chiudi ✕</button></div>
-    <label>Data allenamento</label><input id="sessionDate" type="date" max="">
+    <label>Data allenamento</label><input id="sessionDate" type="date" max="" onchange="refillFromDate('sessionExercises',$('sessionPlan').value,this.value)">
     <label>Seleziona la scheda</label><select id="sessionPlan" onchange="loadPlanExercises()"><option value="">Scegli una scheda</option></select>
     <div id="sessionExercises" class="sortable-container"></div>
     <div class="row" style="margin-top:12px">
@@ -165,6 +164,22 @@ function openModal(title,body,onSave){$('modalTitle').textContent=title;$('modal
 //   (o si avvicina al bordo superiore del primo elemento).
 let dragState=null;
 
+const HOLD_MS=800;
+let holdState=null;
+function cancelHold(){
+  const hs=holdState;if(!hs)return;
+  clearTimeout(hs.timer);
+  hs.handleEl.classList.remove('holding');
+  window.removeEventListener('pointermove',onHoldMove);
+  window.removeEventListener('pointerup',cancelHold);
+  window.removeEventListener('pointercancel',cancelHold);
+  holdState=null;
+}
+function onHoldMove(e){
+  const hs=holdState;if(!hs)return;
+  hs.lastY=e.clientY;
+  if(Math.abs(e.clientX-hs.startX)>12||Math.abs(e.clientY-hs.startY)>12)cancelHold();
+}
 function handleGripPointerDown(e,meta){
   if(e.button!==undefined&&e.button!==0)return;
   const handleEl=e.currentTarget;
@@ -172,52 +187,38 @@ function handleGripPointerDown(e,meta){
   if(!rowEl)return;
   const containerEl=rowEl.parentElement;
   if(!containerEl)return;
-
-  const items=[...containerEl.querySelectorAll(':scope > .drag-item')];
-  if(items.length<2)return;
-
+  if(containerEl.querySelectorAll(':scope > .drag-item').length<2)return;
   e.preventDefault();
   e.stopPropagation();
-
+  cancelHold();
+  try{if(e.pointerId!==undefined)handleEl.setPointerCapture(e.pointerId)}catch(_){}
+  handleEl.classList.add('holding');
+  holdState={meta,handleEl,rowEl,startX:e.clientX,startY:e.clientY,lastY:e.clientY,timer:setTimeout(armDrag,HOLD_MS)};
+  window.addEventListener('pointermove',onHoldMove,{passive:false});
+  window.addEventListener('pointerup',cancelHold);
+  window.addEventListener('pointercancel',cancelHold);
+}
+// Dopo la pressione prolungata: vibrazione e inizio del trascinamento vero e proprio.
+function armDrag(){
+  const hs=holdState;if(!hs)return;
+  const {meta,handleEl,rowEl}=hs,startClientY=hs.lastY;
+  cancelHold();
+  const containerEl=rowEl.parentElement;if(!containerEl)return;
+  const items=[...containerEl.querySelectorAll(':scope > .drag-item')];
+  if(items.length<2)return;
+  try{if(navigator.vibrate)navigator.vibrate(40)}catch(_){}
   const fromIndex=items.indexOf(rowEl);
-  // Misura posizioni relative exact-offset dentro il contenitore
-  const slots=items.map(el=>({
-    el,
-    top:el.offsetTop,
-    height:el.offsetHeight
-  }));
-
+  const slots=items.map(el=>({el,top:el.offsetTop,height:el.offsetHeight}));
   const gap=slots.length>1?Math.max(0,slots[1].top-(slots[0].top+slots[0].height)):0;
-
-  const startClientY=e.clientY;
-  // Limiti assoluti di corsa: non può mai uscire sopra il primo slot né sotto l'ultimo slot
   const minDeltaY=slots[0].top-slots[fromIndex].top;
   const maxDeltaY=(slots[slots.length-1].top+slots[slots.length-1].height)-(slots[fromIndex].top+slots[fromIndex].height);
-
   rowEl.classList.add('is-dragging');
   handleEl.classList.add('dragging-handle');
-  try{if(e.pointerId!==undefined)handleEl.setPointerCapture(e.pointerId)}catch(_){}
-
   items.forEach(el=>{
     el.style.transform='translate3d(0,0,0)';
     el.style.transition=el===rowEl?'none':'transform 160ms cubic-bezier(.2,.8,.2,1)';
   });
-
-  dragState={
-    ...meta,
-    fromIndex,
-    targetIndex:fromIndex,
-    items,
-    slots,
-    gap,
-    rowEl,
-    handleEl,
-    containerEl,
-    startClientY,
-    minDeltaY,
-    maxDeltaY
-  };
-
+  dragState={...meta,fromIndex,targetIndex:fromIndex,items,slots,gap,rowEl,handleEl,containerEl,startClientY,minDeltaY,maxDeltaY};
   window.addEventListener('pointermove',onDragPointerMove,{passive:false});
   window.addEventListener('pointerup',onDragPointerUp);
   window.addEventListener('pointercancel',onDragPointerUp);
@@ -331,18 +332,18 @@ function onDragPointerUp(){
 }
 
 function gripHtml(ariaLabel,extraAttrs=''){
-  return `<button type="button" class="drag-handle" aria-label="${esc(ariaLabel)}" title="Tieni premuto e trascina verticalmente per spostare" ${extraAttrs}>${GRIP}</button>`;
+  return `<button type="button" class="drag-handle" oncontextmenu="return false" aria-label="${esc(ariaLabel)}" title="Tieni premuto e trascina verticalmente per spostare" ${extraAttrs}>${GRIP}</button>`;
 }
 
 let selIds=new Set();
-function exRowsHtml(){const ordered=[...selIds].map(id=>db.exercises.find(e=>e.id===id)).filter(Boolean);const rest=db.exercises.filter(e=>!selIds.has(e.id));return [...ordered,...rest].map(e=>{const selected=selIds.has(e.id),idx=[...selIds].indexOf(e.id);return `<div class="ex-item plan-ex-row" data-name="${esc(e.name.toLowerCase())}"><input type="checkbox" class="plan-ex" value="${e.id}" style="width:auto" ${selected?'checked':''}><span>${esc(e.name)}</span><div class="order-controls"><button type="button" class="order-btn" aria-label="Sposta su" ${!selected||idx===0?'disabled':''} onclick="movePlanSelection('${e.id}',-1)">▲</button><button type="button" class="order-btn" aria-label="Sposta giù" ${!selected||idx===selIds.size-1?'disabled':''} onclick="movePlanSelection('${e.id}',1)">▼</button></div></div>`}).join('')||'<div class="empty">Nessun esercizio. Usa “Gestisci”.</div>'} 
-function movePlanSelection(id,delta){const a=[...selIds],i=a.indexOf(id),j=i+delta;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];selIds=new Set(a);bindExList()}
-function bindExList(){const box=$('exList');box.innerHTML=exRowsHtml();box.querySelectorAll('.plan-ex').forEach(c=>c.onchange=()=>{if(c.checked)selIds.add(c.value);else selIds.delete(c.value);bindExList()});filterEx()}
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'it',{sensitivity:'base'});
+function exRowsHtml(){return [...db.exercises].sort(byName).map(e=>`<div class="ex-item plan-ex-row" data-name="${esc(e.name.toLowerCase())}"><input type="checkbox" class="plan-ex" value="${e.id}" style="width:auto" ${selIds.has(e.id)?'checked':''}><span>${esc(e.name)}</span></div>`).join('')||'<div class="empty">Nessun esercizio. Usa “Gestisci”.</div>'}
+function bindExList(){const box=$('exList');box.innerHTML=exRowsHtml();box.querySelectorAll('.plan-ex').forEach(c=>c.onchange=()=>{if(c.checked)selIds.add(c.value);else selIds.delete(c.value)});filterEx()}
 function filterEx(){const q=($('exSearch')?.value||'').trim().toLowerCase();document.querySelectorAll('#exList .ex-item').forEach(l=>l.style.display=!q||l.dataset.name.includes(q)?'flex':'none')}
 function openPlanCreator(id){let p=id?db.plans.find(x=>x.id===id):null;selIds=new Set(p?.exerciseIds||[]);openModal(p?'Modifica scheda':'Crea scheda',`<label>Nome scheda</label><input id="pname" required maxlength="60" placeholder="Es. Upper A" value="${esc(p?.name||'')}"><label>Note (facoltative)</label><textarea id="pnotes" rows="2">${esc(p?.notes||'')}</textarea><label>Esercizi della scheda</label><div class="search-row"><input id="exSearch" type="search" placeholder="Cerca esercizio…" oninput="filterEx()" onkeydown="if(event.key==='Enter')event.preventDefault()"><button type="button" class="secondary" onclick="openExerciseManager()">✎ Gestisci</button></div><div id="exList" style="max-height:38vh;overflow:auto"></div>`,()=>{let ids=[...selIds];if(p){p.name=$('pname').value.trim();p.notes=$('pnotes').value;p.exerciseIds=ids}else db.plans.push({id:uid(),name:$('pname').value.trim(),notes:$('pnotes').value,exerciseIds:ids});save()});bindExList()}
 function openExerciseManager(){renderExerciseManager();$('modal2').showModal()}
 function renderExerciseManager(){
- $('modal2Body').innerHTML=`<h2>Elenco esercizi</h2><label>Nuovo esercizio</label><div class="ex-row add-ex" style="grid-template-columns:1fr auto"><input id="newExName" placeholder="Nome esercizio" maxlength="60"><button type="button" onclick="addExercise()">＋</button></div><label style="margin-top:14px">Cerca esercizio</label><input id="manageExSearch" type="search" placeholder="Cerca per nome…" oninput="filterManagedExercises()"><label style="margin-top:14px">Esercizi esistenti</label><div id="managedExerciseList" style="max-height:40vh;overflow:auto">${db.exercises.map(e=>`<div class="ex-row managed-ex-item" data-name="${esc(e.name.toLowerCase())}" style="grid-template-columns:1fr auto"><input value="${esc(e.name)}" maxlength="60" onchange="editExercise('${e.id}','name',this.value)"><button type="button" class="danger ex-del" aria-label="Elimina esercizio" onclick="removeExercise('${e.id}')">✕</button></div>`).join('')}</div><div class="row" style="margin-top:14px"><button type="button" style="width:100%" onclick="closeExerciseManager()">Fatto</button></div>`}
+ $('modal2Body').innerHTML=`<h2>Elenco esercizi</h2><label>Nuovo esercizio</label><div class="ex-row add-ex" style="grid-template-columns:1fr auto"><input id="newExName" placeholder="Nome esercizio" maxlength="60"><button type="button" onclick="addExercise()">＋</button></div><label style="margin-top:14px">Cerca esercizio</label><input id="manageExSearch" type="search" placeholder="Cerca per nome…" oninput="filterManagedExercises()"><label style="margin-top:14px">Esercizi esistenti</label><div id="managedExerciseList" style="max-height:40vh;overflow:auto">${[...db.exercises].sort(byName).map(e=>`<div class="ex-row managed-ex-item" data-name="${esc(e.name.toLowerCase())}" style="grid-template-columns:1fr auto"><input value="${esc(e.name)}" maxlength="60" onchange="editExercise('${e.id}','name',this.value)"><button type="button" class="danger ex-del" aria-label="Elimina esercizio" onclick="removeExercise('${e.id}')">✕</button></div>`).join('')}</div><div class="row" style="margin-top:14px"><button type="button" style="width:100%" onclick="closeExerciseManager()">Fatto</button></div>`}
 function filterManagedExercises(){const q=($('manageExSearch')?.value||'').trim().toLowerCase();document.querySelectorAll('#managedExerciseList .managed-ex-item').forEach(x=>x.style.display=!q||x.dataset.name.includes(q)?'grid':'none')}
 function addExercise(){const n=$('newExName').value.trim();if(!n){$('newExName').focus();return}const e={id:uid(),name:n,equipment:''};db.exercises.push(e);selIds.add(e.id);save();renderExerciseManager()}
 function editExercise(id,k,v){const e=db.exercises.find(x=>x.id===id);if(!e)return;if(k==='name'&&!v.trim()){renderExerciseManager();return}e[k]=v.trim();save()}
@@ -361,7 +362,7 @@ function bindDragHandles(rootEl){
 }
 
 function renderPlans(){
- $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div class="plan-ex-sortable sortable-container" style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row drag-item">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex.name)}</span></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea scheda”.</div>';
+ $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div class="plan-ex-sortable sortable-container" style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row drag-item">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex.name)}</span></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea/modifica”.</div>';
  $('planList').querySelectorAll('.plan-ex-sortable').forEach((box,pIdx)=>{
    const planId=db.plans[pIdx]?.id;
    if(!planId)return;
@@ -371,7 +372,6 @@ function renderPlans(){
  const cur=$('sessionPlan').value;$('sessionPlan').innerHTML='<option value="">Scegli una scheda</option>'+db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('sessionPlan').value=db.plans.some(p=>p.id===cur)?cur:'';
 }
 let pendingSched=null,fromCal=false;
-function registerFromCalendar(planId,schedId){tab('plans');selectPlan(planId,schedId);fromCal=true}
 function selectPlan(id,schedId){pendingSched=schedId||null;$('sessionPlan').value=id;$('sessionDate').value=today();$('sessionDate').max=today();$('recordCard').hidden=false;loadPlanExercises();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
 function openRecord(){if(!db.plans.length){toast('Crea prima una scheda');return}pendingSched=null;fromCal=false;$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('sessionDate').max=today();$('recordCard').hidden=false;$('recordCard').scrollIntoView({behavior:'smooth',block:'start'});toast('Seleziona la scheda')}
 function closeRecord(){pendingSched=null;fromCal=false;$('recordCard').hidden=true;$('sessionExercises').innerHTML='';$('sessionPlan').value=''}
@@ -383,20 +383,21 @@ function loadPlanExercises(){
  let p=db.plans.find(x=>x.id===$('sessionPlan').value);$('sessionExercises').innerHTML='';
  if(!p)return;
  const sc=pendingSched?db.scheduled.find(x=>x.id===pendingSched&&x.planId===p.id):null;
+ const PREV=previousPlanGoals(p.id,$('sessionDate').value||today());
  const exerciseOrder=sc?.exerciseIds||p.exerciseIds||[];
  exerciseOrder.forEach(id=>{
    let e=db.exercises.find(x=>x.id===id);if(!e)return;
-   const g=sc?.goals?.[id];
+   const g=sc?.goals?.[id],v=g||PREV[id]||{};
    let wrap=document.createElement('div');wrap.className='exercise drag-item';wrap.dataset.exercise=id;
    const run=isRun(e);if(run)wrap.dataset.run='1';
    wrap.innerHTML=`<div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="inline-record"')}<h3>${esc(e.name)}</h3></div>${g?`<div class="small" style="margin:-4px 0 8px;color:#e3a0b0">🎯 Obiettivo: ${goalText(g,e)}</div>`:''}`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr">
-   <div><label>Ritmo (min/km)</label><input class="pace" ${TI} value="${esc(g?.pace||'')}" placeholder="5:30"></div>
-   <div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g?.km||'')}" placeholder="0"></div>
+   <div><label>Ritmo (min/km)</label><input class="pace" ${TI} value="${esc(v.pace||'')}" placeholder="—"></div>
+   <div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(v.km||'')}" placeholder="—"></div>
    </div>`:`<div class="exercise-grid">
-   <div><label>Kg</label><input class="kg" type="text" inputmode="text" autocomplete="off" value="${esc(g?.kg||'')}" placeholder="Es. 10kg e 12kg"></div>
-   <div><label>Ripetizioni</label><input class="reps" type="text" inputmode="text" autocomplete="off" value="${esc(g?.reps||'')}" placeholder="Es. 2x10 1x12"></div>
-   <div><label>Recupero (m:ss)</label><input class="rest" ${TI} value="${esc(fmtRest(g?.rest)||'')}" placeholder="0:45"></div>
-   </div>`)+`<label>Note (facoltative)</label><input class="note" placeholder="Es. ultima serie a cedimento">`;
+   <div><label>Kg</label><input class="kg" type="text" inputmode="text" autocomplete="off" value="${esc(v.kg||'')}" placeholder="—"></div>
+   <div><label>Ripetizioni</label><input class="reps" type="text" inputmode="text" autocomplete="off" value="${esc(v.reps||'')}" placeholder="—"></div>
+   <div><label>Recupero (m:ss)</label><input class="rest" ${TI} value="${esc(fmtRest(v.rest)||'')}" placeholder="—"></div>
+   </div>`)+`<label>Note (facoltative)</label><input class="note" placeholder="—">`;
    $('sessionExercises').appendChild(wrap);
  });
  if(!exerciseOrder.length)$('sessionExercises').innerHTML='<div class="empty">Questa scheda non contiene esercizi. Modificala per aggiungerli.</div>';
@@ -452,9 +453,7 @@ function renderSelectedDay(){
    const pillHtml=isPastUnlogged
      ?`<span class="pill tag-unlogged">Non registrato</span>`
      :`<span class="pill tag-plan">Programmato</span>`;
-   const regBtnHtml=s.date<=t
-     ?`<button onclick="openCalendarRecordModal('${s.planId}','${s.id}')">Registra allenamento</button>`
-     :`<button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button>`;
+   const regBtnHtml=`<button onclick="openCalendarRecordModal('${s.planId}','${s.id}')">Registra allenamento</button>`;
    html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b>${!isPastUnlogged?`<button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button>`:''}</div>${pillHtml}</div>${goalLines(s)}<div class="row between" style="margin-top:10px">${regBtnHtml}<button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`;
  });
  $('daySessions').innerHTML=html||'<span class="muted">Nessun allenamento per questa data.</span>';
@@ -488,12 +487,12 @@ function timerInput(el){let d=el.value.replace(/\D/g,'').replace(/^0+/,'').slice
 function timerNorm(el){const m=el.value.match(/^(\d+):(\d{2})$/);if(!m)return;const t=+m[1]*60+ +m[2];el.value=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const TI='type="text" inputmode="numeric" autocomplete="off" oninput="timerInput(this)" onchange="timerNorm(this)"';
 function runText(r){return `${r.pace?esc(r.pace)+' /km':'— /km'} · ${r.km?esc(r.km)+' km':'— km'}`}
-let goalCache={};
-function previousPlanGoals(planId){
- const last=[...db.sessions].map((s,i)=>({...s,_i:i})).filter(s=>s.planId===planId).sort((a,b)=>b.date.localeCompare(a.date)||b._i-a._i)[0];
+let goalCache={},goalDirty={};
+function previousPlanGoals(planId,upTo){
+ const last=[...db.sessions].map((s,i)=>({...s,_i:i})).filter(s=>s.planId===planId&&(!upTo||s.date<=upTo)).sort((a,b)=>b.date.localeCompare(a.date)||b._i-a._i)[0];
  const out={}; if(!last)return out;
  (last.exercises||[]).forEach(e=>{
-  const ex=db.exercises.find(x=>x.id===e.exerciseId); if(!ex||isRun(ex))return;
+  const ex=db.exercises.find(x=>x.id===e.exerciseId); if(!ex)return; if(isRun(ex)){if(e.run)out[e.exerciseId]={pace:String(e.run.pace??''),km:String(e.run.km??'')};return}
   const sets=Array.isArray(e.sets)?e.sets:[];
   const kgVals=sets.map(x=>String(x.kg??'').trim()).filter(Boolean);
   const repsVals=sets.map(x=>String(x.reps??'').trim()).filter(Boolean);
@@ -505,24 +504,31 @@ function previousPlanGoals(planId){
  });
  return out;
 }
-function seedGoalCache(planId){const prev=previousPlanGoals(planId);Object.entries(prev).forEach(([id,g])=>{if(!goalCache[id])goalCache[id]=g;else Object.keys(g).forEach(k=>{if(!goalCache[id][k])goalCache[id][k]=g[k]})})}
+function seedGoalCache(planId,upTo){
+ const p=db.plans.find(x=>x.id===planId);if(!p)return;
+ const prev=previousPlanGoals(planId,upTo);
+ (p.exerciseIds||[]).forEach(id=>{const c=goalCache[id]||(goalCache[id]={});['kg','reps','rest','pace','km'].forEach(k=>{if(!(goalDirty[id]&&goalDirty[id][k]))c[k]=prev[id]?.[k]??''})});
+}
+function initGoalBox(){$('goalBox').addEventListener('input',ev=>{const r=ev.target.closest&&ev.target.closest('.goal-row'),k=ev.target.dataset&&ev.target.dataset.g;if(r&&k)(goalDirty[r.dataset.ex]||={})[k]=true})}
+function refreshGoalsKeepOrder(){const ids=[...document.querySelectorAll('#goalBox .goal-row')].map(r=>r.dataset.ex);refreshGoals(ids.length?ids:null,true)}
 function goalSectionHtml(){return `<label>Obiettivi (facoltativi)</label><div class="small" style="margin:-2px 0 6px">Compila solo gli esercizi per cui vuoi fissare un obiettivo. Recupero e ritmo: scrivi solo le cifre, i due punti si aggiungono da soli (45 → 0:45, 130 → 1:30).</div><div id="goalBox" class="sortable-container" style="max-height:34vh;overflow:auto"></div>`}
 function goalFieldsHtml(planId,customOrder,allowDrag=false){
  const p=db.plans.find(x=>x.id===planId);
+ if(!p)return '<div class="empty">Scegli una scheda per impostare gli obiettivi.</div>';
  const baseIds=customOrder?.length?customOrder:(p?.exerciseIds||[]);
  const extraIds=(p?.exerciseIds||[]).filter(id=>!baseIds.includes(id));
  const orderedIds=[...baseIds,...extraIds];
  return orderedIds.map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=goalCache[id]||{};
- const body=isRun(e)?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-g="pace" ${TI} value="${esc(g.pace||'')}" placeholder="5:30"></div><div><label>Km</label><input data-g="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g.km||'')}" placeholder="—"></div></div>`
- :`<div class="exercise-grid"><div><label>Kg</label><input data-g="kg" type="text" inputmode="text" autocomplete="off" value="${esc(g.kg||'')}" placeholder="Es. 10kg e 12kg"></div><div><label>Rip.</label><input data-g="reps" type="text" inputmode="text" autocomplete="off" value="${esc(g.reps||'')}" placeholder="Es. 2x10 1x12"></div><div><label>Recupero</label><input data-g="rest" ${TI} value="${esc(fmtRest(g.rest))}" placeholder="0:45"></div></div>`;
+ const body=isRun(e)?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-g="pace" ${TI} value="${esc(g.pace||'')}" placeholder="—"></div><div><label>Km</label><input data-g="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g.km||'')}" placeholder="—"></div></div>`
+ :`<div class="exercise-grid"><div><label>Kg</label><input data-g="kg" type="text" inputmode="text" autocomplete="off" value="${esc(g.kg||'')}" placeholder="—"></div><div><label>Rip.</label><input data-g="reps" type="text" inputmode="text" autocomplete="off" value="${esc(g.reps||'')}" placeholder="—"></div><div><label>Recupero</label><input data-g="rest" ${TI} value="${esc(fmtRest(g.rest))}" placeholder="—"></div></div>`;
  return `<div class="exercise goal-row ${allowDrag?'drag-item':''}" data-ex="${id}">${allowDrag?`<div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="modal-scheduled"')}<h3>${esc(e.name)}</h3></div>`:`<h3>${esc(e.name)}</h3>`}${body}</div>`}).join('')||'<div class="empty">Questa scheda non contiene esercizi.</div>'}
 function collectGoals(){document.querySelectorAll('#goalBox .goal-row').forEach(r=>{const o={};r.querySelectorAll('[data-g]').forEach(i=>o[i.dataset.g]=i.value);goalCache[r.dataset.ex]=o})}
-function refreshGoals(customOrder,allowDrag=false){collectGoals();const pid=$('schedulePlan').value;seedGoalCache(pid);$('goalBox').innerHTML=goalFieldsHtml(pid,customOrder,allowDrag);if(allowDrag)bindDragHandles($('goalBox'))}
+function refreshGoals(customOrder,allowDrag=false){collectGoals();const pid=$('schedulePlan').value;seedGoalCache(pid,$('scheduleDate')?.value||today());$('goalBox').innerHTML=goalFieldsHtml(pid,customOrder,allowDrag);if(allowDrag)bindDragHandles($('goalBox'))}
 function finalGoals(planId){collectGoals();const p=db.plans.find(x=>x.id===planId),out={};(p?.exerciseIds||[]).forEach(id=>{const g=goalCache[id];if(g&&Object.values(g).some(v=>v))out[id]=g});return out}
 function goalText(g,ex){if(isRun(ex))return runText(g);return `Kg: ${g.kg?esc(g.kg):'—'} · Rip.: ${g.reps?esc(g.reps):'—'}${g.rest?' · rec '+esc(fmtRest(g.rest)):''}`}
 function goalLines(sc){const p=db.plans.find(x=>x.id===sc.planId);const ids=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];sc.exerciseIds=ids;return ids.map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=sc.goals?.[id];return `<div class="small" style="margin-top:6px">${g?`🎯 ${esc(e.name)}: ${goalText(g,e)}`:`${esc(e.name)}`}</div>`}).join('')} 
-function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;goalCache=JSON.parse(JSON.stringify(x.goals||{}));seedGoalCache(x.planId);
- openModal('Modifica programmazione',`<label>Data</label><input id="scheduleDate" type="date" value="${x.date}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,true)">${db.plans.map(p=>`<option value="${p.id}" ${p.id===x.planId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{
+function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;goalCache=JSON.parse(JSON.stringify(x.goals||{}));goalDirty={};Object.entries(goalCache).forEach(([gid,g])=>Object.entries(g).forEach(([k,v])=>{if(v)(goalDirty[gid]||={})[k]=true}));
+ openModal('Modifica programmazione',`<label>Data</label><input id="scheduleDate" type="date" value="${x.date}" min="${today()}" required onchange="refreshGoalsKeepOrder()"><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,true)">${db.plans.map(p=>`<option value="${p.id}" ${p.id===x.planId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{
    const d=$('scheduleDate').value,pid=$('schedulePlan').value;
    if(!d||d<today()){alert('Puoi programmare solo da oggi in avanti.');return false}
    x.date=d;
@@ -536,24 +542,11 @@ function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;
    x.goals=finalGoals(pid);
    selectedDate=d;calDate=new Date(d+'T12:00:00');save()
  });
- refreshGoals(x.exerciseIds,true)
+ initGoalBox();refreshGoals(x.exerciseIds,true)
 }
-function recordForSelected(){
- if(selectedDate>today()){toast('Non puoi registrare allenamenti nel futuro');return}
- if(!db.plans.length){toast('Crea prima una scheda');return}
- const date=selectedDate;
- tab('plans');
- pendingSched=null;
- fromCal=true;
- $('sessionExercises').innerHTML='';
- $('sessionPlan').value='';
- $('sessionDate').value=date;
- $('recordCard').hidden=false;
- $('recordCard').scrollIntoView({behavior:'smooth',block:'start'});
- toast('Seleziona la scheda');
-}
-function buildRecordExerciseCardsHtml(planId, customOrder, sc=null, dragKind='modal-record'){
+function buildRecordExerciseCardsHtml(planId, customOrder, sc=null, dragKind='modal-record', dateStr=null){
  const p=db.plans.find(x=>x.id===planId);
+ const PREV=previousPlanGoals(planId,dateStr||today());
  if(!p)return '<div class="empty">Seleziona una scheda per vedere gli esercizi.</div>';
  const baseIds=customOrder?.length?customOrder:(sc?.exerciseIds||p.exerciseIds||[]);
  const extraIds=(p.exerciseIds||[]).filter(id=>!baseIds.includes(id));
@@ -562,32 +555,46 @@ function buildRecordExerciseCardsHtml(planId, customOrder, sc=null, dragKind='mo
  return orderedIds.map(id=>{
    const e=db.exercises.find(x=>x.id===id);
    if(!e)return '';
-   const g=sc?.goals?.[id];
+   const g=sc?.goals?.[id],v=g||PREV[id]||{};
    const run=isRun(e);
    const gridHtml=run
-     ?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input class="pace" ${TI} value="${esc(g?.pace||'')}" placeholder="5:30"></div><div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g?.km||'')}" placeholder="0"></div></div>`
-     :`<div class="exercise-grid"><div><label>Kg</label><input class="kg" type="text" inputmode="text" autocomplete="off" value="${esc(g?.kg||'')}" placeholder="Es. 10kg e 12kg"></div><div><label>Ripetizioni</label><input class="reps" type="text" inputmode="text" autocomplete="off" value="${esc(g?.reps||'')}" placeholder="Es. 2x10 1x12"></div><div><label>Recupero (m:ss)</label><input class="rest" ${TI} value="${esc(fmtRest(g?.rest)||'')}" placeholder="0:45"></div></div>`;
-   return `<div class="exercise drag-item" data-exercise="${id}" ${run?'data-run="1"':''}><div class="exercise-head">${gripHtml('Trascina esercizio',`data-kind="${dragKind}"`)}<h3>${esc(e.name)}</h3></div>${g?`<div class="small" style="margin:-4px 0 8px;color:#e3a0b0">🎯 Obiettivo: ${goalText(g,e)}</div>`:''}${gridHtml}<label>Note (facoltative)</label><input class="note" placeholder="Es. ultima serie a cedimento"></div>`;
+     ?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input class="pace" ${TI} value="${esc(v.pace||'')}" placeholder="—"></div><div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(v.km||'')}" placeholder="—"></div></div>`
+     :`<div class="exercise-grid"><div><label>Kg</label><input class="kg" type="text" inputmode="text" autocomplete="off" value="${esc(v.kg||'')}" placeholder="—"></div><div><label>Ripetizioni</label><input class="reps" type="text" inputmode="text" autocomplete="off" value="${esc(v.reps||'')}" placeholder="—"></div><div><label>Recupero (m:ss)</label><input class="rest" ${TI} value="${esc(fmtRest(v.rest)||'')}" placeholder="—"></div></div>`;
+   return `<div class="exercise drag-item" data-exercise="${id}" ${run?'data-run="1"':''}><div class="exercise-head">${gripHtml('Trascina esercizio',`data-kind="${dragKind}"`)}<h3>${esc(e.name)}</h3></div>${g?`<div class="small" style="margin:-4px 0 8px;color:#e3a0b0">🎯 Obiettivo: ${goalText(g,e)}</div>`:''}${gridHtml}<label>Note (facoltative)</label><input class="note" placeholder="—"></div>`;
  }).join('');
 }
 
+let calRecSc=null;
+function markDirty(ev){const t=ev.target;if(t&&t.matches&&t.matches('.kg,.reps,.rest,.pace,.km,.note'))t.dataset.dirty='1'}
+function refillFromDate(boxId,planId,dateStr){
+ const box=$(boxId);if(!box||!planId||!dateStr)return;
+ const prev=previousPlanGoals(planId,dateStr);
+ box.querySelectorAll('.exercise').forEach(w=>{const v=prev[w.dataset.exercise]||{};['kg','reps','rest','pace','km'].forEach(k=>{const i=w.querySelector('.'+k);if(i&&!i.dataset.dirty)i.value=k==='rest'?fmtRest(v[k]):(v[k]??'')})});
+}
+function calRecDateChanged(){
+ const d=$('calRecDate');if(d.value>today())d.value=today();
+ const pid=$('calRecPlan').value;
+ if(!(calRecSc&&pid===calRecSc.planId))refillFromDate('calRecExercises',pid,d.value);
+}
 function openCalendarRecordModal(presetPlanId='', presetSchedId=null){
- if(selectedDate>today()){toast('Non puoi registrare allenamenti nel futuro');return}
  if(!db.plans.length){toast('Crea prima una scheda');return}
  const sc=presetSchedId?db.scheduled.find(x=>x.id===presetSchedId):null;
+ calRecSc=sc;
  const initPlanId=presetPlanId||(sc?.planId)||'';
- const initDate=sc?.date||selectedDate;
+ // La data non può mai essere futura: un allenamento programmato più avanti viene registrato con data di oggi.
+ const rawDate=sc?.date||selectedDate;
+ const initDate=rawDate>today()?today():rawDate;
  const initOrder=sc?.exerciseIds||null;
  openModal('Registra allenamento',
-   `<label>Data allenamento</label><input id="calRecDate" type="date" value="${initDate}" max="${today()}" required>
+   `<label>Data allenamento</label><input id="calRecDate" type="date" value="${initDate}" max="${today()}" required onchange="calRecDateChanged()">
     <label>Scheda</label><select id="calRecPlan"><option value="">Scegli una scheda</option>${db.plans.map(p=>`<option value="${p.id}" ${p.id===initPlanId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
-    <div id="calRecExercises" class="sortable-container" style="margin-top:8px">${initPlanId?buildRecordExerciseCardsHtml(initPlanId,initOrder,sc,'modal-record'):''}</div>`,
+    <div id="calRecExercises" class="sortable-container" style="margin-top:8px">${initPlanId?buildRecordExerciseCardsHtml(initPlanId,initOrder,sc,'modal-record',initDate):''}</div>`,
    ()=>{
-     const date=$('calRecDate').value;
+     let date=$('calRecDate').value;
      const planId=$('calRecPlan').value;
      if(!planId){alert('Seleziona una scheda prima di salvare.');return false}
      if(!date){alert('Seleziona una data.');return false}
-     if(date>today()){toast('Non puoi registrare allenamenti nel futuro');return false}
+     if(date>today()){$('calRecDate').value=today();return false}
      const cards=[...document.querySelectorAll('#calRecExercises > .exercise')];
      const exercises=cards.map(w=>w.dataset.run
        ?({exerciseId:w.dataset.exercise,run:{pace:w.querySelector('.pace').value,km:w.querySelector('.km').value},note:w.querySelector('.note').value})
@@ -604,11 +611,12 @@ function openCalendarRecordModal(presetPlanId='', presetSchedId=null){
      toast('Allenamento registrato');
    }
  );
+ $('calRecExercises').addEventListener('input',markDirty);
  $('calRecPlan').onchange=()=>{
    const pid=$('calRecPlan').value;
    const useSc=(sc&&pid===sc.planId)?sc:null;
    const useOrd=(sc&&pid===sc.planId)?sc.exerciseIds:null;
-   $('calRecExercises').innerHTML=pid?buildRecordExerciseCardsHtml(pid,useOrd,useSc,'modal-record'):'';
+   $('calRecExercises').innerHTML=pid?buildRecordExerciseCardsHtml(pid,useOrd,useSc,'modal-record',$('calRecDate').value):'';
    bindDragHandles($('calRecExercises'));
  };
  if(initPlanId)bindDragHandles($('calRecExercises'));
@@ -621,25 +629,25 @@ function recordForSelected(){
 function scheduleForSelected(){
  if(selectedDate<today()){toast('Non puoi programmare nei giorni passati');return}
  if(!db.plans.length){alert('Crea prima una scheda nella sezione Scheda.');return}
- goalCache={};
- const firstPlanId=db.plans[0].id;
- openModal('Programma allenamento',`<label>Data</label><input id="scheduleDate" type="date" value="${selectedDate<today()?today():selectedDate}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,true)">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{
+ goalCache={};goalDirty={};
+ openModal('Programma allenamento',`<label>Data</label><input id="scheduleDate" type="date" value="${selectedDate<today()?today():selectedDate}" min="${today()}" required onchange="refreshGoalsKeepOrder()"><label>Scheda</label><select id="schedulePlan" onchange="refreshGoals(null,true)"><option value="">Scegli una scheda</option>${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{
    let date=$('scheduleDate').value,planId=$('schedulePlan').value;
-   if(!date||!planId)return false;
+   if(!date)return false;if(!planId){toast('Scegli una scheda');return false}
    if(date<today()){alert('Puoi programmare solo da oggi in avanti.');return false}
    const domIds=[...document.querySelectorAll('#goalBox .goal-row')].map(r=>r.dataset.ex).filter(Boolean);
    const exIds=domIds.length?domIds:[...(db.plans.find(p=>p.id===planId)?.exerciseIds||[])];
    db.scheduled.push({id:uid(),date,planId,exerciseIds:exIds,goals:finalGoals(planId)});
    selectedDate=date;calDate=new Date(date+'T12:00:00');save();
  });
- $('schedulePlan').value=firstPlanId;
+ initGoalBox();
  refreshGoals(null,true);
 }
 function removeSchedule(id){db.scheduled=db.scheduled.filter(x=>x.id!==id);save()}
-function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitlog-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitlog-backup-'+today()+'.json';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function restore(event){let f=event.target.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.plans)||!Array.isArray(x.sessions)||!Array.isArray(x.exercises))throw Error();if(!confirm('Importare il backup? I dati attuali verranno sostituiti.'))return;x.scheduled||=[];db=x;save();alert('Backup ripristinato.')}catch(e){alert('File di backup non valido.')}};r.readAsText(f);event.target.value=''}
 function renderAll(){renderHome();renderPlans();if($('calendar').classList.contains('active'))renderCalendar()}
 $('sessionDate').value=today();$('sessionDate').max=today();
+$('sessionExercises').addEventListener('input',markDirty);
 if(pruneScheduled())localStorage.setItem('fitlog-v1',JSON.stringify(db));
 renderAll();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pruneScheduled())localStorage.setItem('fitlog-v1',JSON.stringify(db));renderAll()}});
