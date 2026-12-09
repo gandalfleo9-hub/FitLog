@@ -1,14 +1,13 @@
-FITLOG — APP LOCALE PER ALLENAMENTI
+FitLog — aggiornamento con maniglione su binari verticali
 
-Contenuto:
-- index.html: applicazione
-- manifest.webmanifest e sw.js: supporto installazione/offline PWA
+1. Estrai questo ZIP.
+2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
+3. Esegui Commit changes e attendi il deploy di GitHub Pages.
+4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
-Uso rapido:
-1. Estrai lo ZIP.
-2. Apri index.html per provarla su PC (i dati vengono salvati nel browser tramite localStorage).
-3. Per installarla come vera PWA sul telefono e abilitare la cache offline, pubblica i tre file su un hosting statico HTTPS (ad esempio GitHub Pages) oppure avviali tramite un server locale HTTPS. Poi apri l'indirizzo dal telefono e scegli "Aggiungi a schermata Home".
-4. I dati restano nel browser/dispositivo: usa Esporta backup regolarmente e Importa backup per ripristinarli.
+Novità:
+- Afferrando il maniglione a tre lineette orizzontali, l'esercizio scorre lungo binari verticali bloccati in orizzontale.
+- Mentre trascini un esercizio, gli altri esercizi della lista si spostano animatamente in tempo reale mostrando esattamente dove andrà a posizionarsi.
+- Funziona nelle schede, negli allenamenti già registrati (Svolto) e in quelli programmati (Programmato).
 
-Nota importante:
-Questa è una prima versione funzionale basata sulle funzioni descritte nel messaggio. Non ho potuto leggere il foglio Google dal link fornito, quindi non posso ancora replicare formule, colonne, statistiche o logiche specifiche del tuo Excel. Per una replica fedele, scarica il foglio come .xlsx e allegalo qui.
+I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
