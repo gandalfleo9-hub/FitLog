@@ -1,6 +1,14 @@
-FitLog - aggiornamento grafico e interfaccia
+FitLog — aggiornamento con riordino degli esercizi
+
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
 3. Esegui Commit changes e attendi il deploy di GitHub Pages.
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
-I dati salvati in localStorage non vengono cancellati da questo aggiornamento. Non cancellare i dati del sito/browser.
+
+Novità:
+- Nelle schede puoi spostare gli esercizi verso l'alto o verso il basso con i piccoli pulsanti sulla destra.
+- Puoi riordinare gli esercizi anche nella schermata di modifica della scheda.
+- Nel calendario puoi riordinare gli esercizi delle sessioni già registrate e degli allenamenti programmati.
+- L'ordine viene salvato automaticamente.
+
+I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
