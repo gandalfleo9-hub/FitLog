@@ -55,7 +55,7 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .order-btn:disabled{opacity:.22}
 .summary-ex-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;will-change:transform}
 .summary-ex-row .summary-ex-text{flex:1;min-width:0}
-.sortable-container{position:relative}
+.sortable-container{position:relative;overflow:hidden}
 .drag-item{will-change:transform;position:relative;z-index:1}
 .drag-item.is-dragging{z-index:20;box-shadow:0 8px 20px #0009;background:#2b1920;border-color:#965568;border-radius:9px}
 .drag-handle{width:30px;height:28px;min-height:28px;padding:0;border-radius:7px;background:#211619;border:1px solid var(--line);color:#d7b8c0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:0}
@@ -157,10 +157,12 @@ function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.tog
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function openModal(title,body,onSave){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').showModal();$('modalForm').onsubmit=e=>{e.preventDefault();if(onSave()===false)return;$('modal').close()}}
 
-// Trascinamento su binari verticali stretti:
-// L'elemento afferrato scorre SOLO dentro i limiti della propria lista e gli altri elementi
-// si spostano esattamente di una casella (prendendo il posto esatto del precedente/successivo)
-// senza mai sovrapporsi ad altri esercizi o al titolo della scheda.
+// Trascinamento vincolato nei binari verticali della lista:
+// - Gli slot sono fissi e la corsa dell'elemento afferrato è bloccata rigorosamente
+//   tra il bordo superiore del primo elemento e il bordo inferiore dell'ultimo.
+// - Ogni altro elemento si sposta esattamente di 1 posizione (prendendo il posto esatto
+//   dell'elemento adiacente) quando l'elemento trascinato supera la metà della cella adiacente
+//   (o si avvicina al bordo superiore del primo elemento).
 let dragState=null;
 
 function handleGripPointerDown(e,meta){
@@ -178,17 +180,17 @@ function handleGripPointerDown(e,meta){
   e.stopPropagation();
 
   const fromIndex=items.indexOf(rowEl);
-  // Misura le posizioni originali (offsetTop e offsetHeight) di ciascun elemento nella lista
+  // Misura posizioni relative exact-offset dentro il contenitore
   const slots=items.map(el=>({
     el,
     top:el.offsetTop,
     height:el.offsetHeight
   }));
 
-  // Calcola lo spazio (gap/margin) tra elementi consecutivi
   const gap=slots.length>1?Math.max(0,slots[1].top-(slots[0].top+slots[0].height)):0;
 
   const startClientY=e.clientY;
+  // Limiti assoluti di corsa: non può mai uscire sopra il primo slot né sotto l'ultimo slot
   const minDeltaY=slots[0].top-slots[fromIndex].top;
   const maxDeltaY=(slots[slots.length-1].top+slots[slots.length-1].height)-(slots[fromIndex].top+slots[fromIndex].height);
 
@@ -197,11 +199,7 @@ function handleGripPointerDown(e,meta){
 
   items.forEach(el=>{
     el.style.transform='translate3d(0,0,0)';
-    if(el!==rowEl){
-      el.style.transition='transform 160ms cubic-bezier(.2,.8,.2,1)';
-    }else{
-      el.style.transition='none';
-    }
+    el.style.transition=el===rowEl?'none':'transform 160ms cubic-bezier(.2,.8,.2,1)';
   });
 
   dragState={
@@ -225,7 +223,6 @@ function handleGripPointerDown(e,meta){
 }
 
 function computeSlotLayout(st,targetIndex){
-  // Simula l'ordine risultante se l'elemento fromIndex viene spostato a targetIndex
   const order=st.slots.map((_,i)=>i);
   const [moved]=order.splice(st.fromIndex,1);
   order.splice(targetIndex,0,moved);
@@ -245,7 +242,6 @@ function onDragPointerMove(e){
   e.preventDefault();
   const st=dragState;
 
-  // Vincola lo spostamento verticale rigorosamente entro i binari della lista (dal primo all'ultimo elemento)
   const rawDeltaY=e.clientY-st.startClientY;
   const clampedDeltaY=Math.max(st.minDeltaY,Math.min(st.maxDeltaY,rawDeltaY));
   st.rowEl.style.transform=`translate3d(0,${Math.round(clampedDeltaY)}px,0)`;
@@ -254,33 +250,35 @@ function onDragPointerMove(e){
   const draggedBottom=draggedTop+st.slots[st.fromIndex].height;
   const draggedCenterY=draggedTop+(st.slots[st.fromIndex].height/2);
 
-  // Calcola la posizione corrente dei centri degli altri elementi e determina il nuovo indice
+  // Calcola l'indice di destinazione valutando la posizione corrente degli altri elementi
+  // (uno scatto alla volta per evitare salti multipli o oscillazioni)
   const currentTops=computeSlotLayout(st,st.targetIndex);
   let newTarget=st.targetIndex;
 
-  // Controlla uno scatto alla volta (casella adiacente), includendo anche il passaggio oltre il bordo superiore
-  // del primo elemento quando si trascina un esercizio sottostante verso la prima posizione.
   if(newTarget>0){
     const prevOrigIdx=newTarget<=st.fromIndex?newTarget-1:newTarget;
     const prevTop=currentTops[prevOrigIdx];
     const prevHeight=st.slots[prevOrigIdx].height;
     const prevCenter=prevTop+prevHeight/2;
-    const threshold=prevOrigIdx===0
-      ?Math.max(prevCenter,prevTop+Math.min(prevHeight*0.85,54))
-      :prevCenter;
-    if(draggedCenterY<threshold||draggedTop<=prevTop+2){
+    // Per raggiungere il primo posto (prevOrigIdx === 0) basta avvicinarsi al bordo superiore
+    // oltre che superare la metà, così anche riquadri alti fanno scendere il primo elemento.
+    const triggerUp=prevOrigIdx===0
+      ?(draggedCenterY<prevCenter || draggedTop<=prevTop+Math.min(18,prevHeight*0.35))
+      :(draggedCenterY<prevCenter);
+    if(triggerUp){
       newTarget--;
     }
   }
+
   if(newTarget<st.slots.length-1){
     const nextOrigIdx=newTarget<st.fromIndex?newTarget:newTarget+1;
     const nextTop=currentTops[nextOrigIdx];
     const nextHeight=st.slots[nextOrigIdx].height;
     const nextCenter=nextTop+nextHeight/2;
-    const threshold=nextOrigIdx===st.slots.length-1
-      ?Math.min(nextCenter,nextTop+nextHeight-Math.min(nextHeight*0.85,54))
-      :nextCenter;
-    if(draggedCenterY>threshold||draggedBottom>=nextTop+nextHeight-2){
+    const triggerDown=nextOrigIdx===st.slots.length-1
+      ?(draggedCenterY>nextCenter || draggedBottom>=nextTop+nextHeight-Math.min(18,nextHeight*0.35))
+      :(draggedCenterY>nextCenter);
+    if(triggerDown){
       newTarget++;
     }
   }
@@ -325,7 +323,6 @@ function onDragPointerUp(){
         save();
       }
     }else if(st.kind==='modal-session'||st.kind==='modal-scheduled'){
-      // Riordina direttamente i nodi nel DOM della finestra di modifica così eventuali dati digitati restano intatti
       const refNode=st.items[toIdx+(fromIdx<toIdx?1:0)]||null;
       st.containerEl.insertBefore(st.rowEl,refNode);
     }
@@ -490,7 +487,6 @@ function goalSectionHtml(){return `<label>Obiettivi (facoltativi)</label><div cl
 function goalFieldsHtml(planId,customOrder,allowDrag=false){
  const p=db.plans.find(x=>x.id===planId);
  const baseIds=customOrder?.length?customOrder:(p?.exerciseIds||[]);
- // Assicura che eventuali nuovi esercizi della scheda non vadano persi
  const extraIds=(p?.exerciseIds||[]).filter(id=>!baseIds.includes(id));
  const orderedIds=[...baseIds,...extraIds];
  return orderedIds.map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=goalCache[id]||{};

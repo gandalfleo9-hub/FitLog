@@ -1,4 +1,4 @@
-FitLog — fix spostamento verso la prima posizione
+FitLog — aggiornamento binari verticali e prima posizione
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,7 +6,8 @@ FitLog — fix spostamento verso la prima posizione
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Risolto il caso in cui, trascinando un esercizio verso l'alto per portarlo al primo posto, il primo elemento della lista non scendeva quando il riquadro trascinato era più alto.
-- Funziona sia nelle schede sia nella modifica di allenamenti programmati e registrati.
+- Corsa dell'elemento trascinato bloccata dentro i binari della propria lista (`overflow: hidden` sul contenitore + blocco dei limiti superiore e inferiore), senza uscire né sovrapporsi al titolo o ad altri riquadri.
+- Quando trascini un esercizio verso l'alto fino al primo elemento, questo scende esattamente di 1 posizione facendo scalare gli altri di conseguenza.
+- Per allenamenti registrati (Svolto) e programmati (Programmato), il maniglione compare esclusivamente nella finestra di modifica tramite matita.
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
