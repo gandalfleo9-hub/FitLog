@@ -1,4 +1,4 @@
-FitLog — aggiornamento pulsanti Registra / Programma nel Calendario
+FitLog — aggiornamento Calendario, riordino esercizi e allenamenti non registrati
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,9 +6,8 @@ FitLog — aggiornamento pulsanti Registra / Programma nel Calendario
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Giorni passati nel calendario: mostrano solo il pulsante "+ Registra" (non più "+ Programma"), aprendo la registrazione già preimpostata sulla data selezionata e riportando al calendario al salvataggio.
-- Giorno corrente (oggi): mostra entrambi i pulsanti "+ Registra" e "+ Programma".
-- Giorni futuri: mostrano solo "+ Programma".
-- Blocco completo della programmazione nel passato e della registrazione nel futuro (anche nei selettori data).
+- Nel Calendario, "＋ Registra" apre lo stesso riquadro modale (data, scheda, esercizi) senza uscire dal Calendario: nei giorni passati compare solo "＋ Registra", oggi compaiono sia "＋ Registra" sia "＋ Programma", nei giorni futuri solo "＋ Programma".
+- Riordino tramite il pulsante a 3 linee orizzontali attivo anche durante la registrazione (sia nel riquadro del Calendario sia in "Scheda e allenamenti") e durante la programmazione.
+- Gli allenamenti programmati in giorni passati (prima di oggi) non vengono eliminati e compaiono come "Non registrato" in grigio chiaro.
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
