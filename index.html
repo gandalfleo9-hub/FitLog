@@ -44,7 +44,7 @@ button:disabled{opacity:.45}
 .day{position:relative;display:flex;align-items:center;justify-content:center;padding:0}.dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px;height:7px}.dot{width:7px;height:7px;border-radius:50%;display:block}.dot.planned{background:#a3314f}.dot.done{background:#3fb871}.day.selected{background:#43232d;border-color:#965568}
 dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(94vw,520px);max-height:88vh;max-height:88dvh;overflow:auto;padding:16px;overscroll-behavior:contain}#modalForm .row button{flex:1}dialog::backdrop{background:#0009}
 .create-plan{width:100%;margin:0 0 14px}.close-record{padding:8px 11px;font-size:12px}#recordCard[hidden]{display:none}
-.day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.day-head h3{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:0}.prog{min-height:34px;padding:5px 18px;font-size:11.5px}.item b{color:var(--txt);font-size:18px;line-height:1.2}.item .ib{width:32px;height:32px;min-height:32px;border-radius:9px}.item .ib svg{width:16px;height:16px}.rel{position:relative}.last-ex{padding-right:86px}.del-abs{position:absolute;right:0;bottom:6px;min-height:28px;padding:3px 12px;font-size:13px;border-radius:9px}.ib{width:40px;min-height:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0;border-radius:10px;flex:none}.nw{flex-wrap:nowrap}.nw b,.nw h3{min-width:0;overflow-wrap:anywhere}.push{margin-left:auto}.tag-done{background:#17301f;color:#8fd9a8}.tag-plan{background:#3a1b25;color:#e3a0b0}.logo{width:26px;height:26px;vertical-align:-4px;margin-right:8px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.quick button{padding:12px 4px;font-size:11.5px;letter-spacing:.03em;line-height:1.25}.stat b.date{font-size:20px}.search-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}.search-row button{white-space:nowrap;padding:11px 12px}.plan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.plan-actions button{padding:10px 6px;font-size:12px;line-height:1.25}.ex-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;margin:0 0 7px}.ex-row button{padding:9px 11px}#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#512632;color:#f5e9ec;border:1px solid #79404f;padding:11px 18px;border-radius:12px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.day-head h3{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:0}.day-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}.prog{min-height:34px;padding:5px 13px;font-size:11.5px}.item b{color:var(--txt);font-size:18px;line-height:1.2}.item .ib{width:32px;height:32px;min-height:32px;border-radius:9px}.item .ib svg{width:16px;height:16px}.rel{position:relative}.last-ex{padding-right:86px}.del-abs{position:absolute;right:0;bottom:6px;min-height:28px;padding:3px 12px;font-size:13px;border-radius:9px}.ib{width:40px;min-height:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0;border-radius:10px;flex:none}.nw{flex-wrap:nowrap}.nw b,.nw h3{min-width:0;overflow-wrap:anywhere}.push{margin-left:auto}.tag-done{background:#17301f;color:#8fd9a8}.tag-plan{background:#3a1b25;color:#e3a0b0}.logo{width:26px;height:26px;vertical-align:-4px;margin-right:8px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.quick button{padding:12px 4px;font-size:11.5px;letter-spacing:.03em;line-height:1.25}.stat b.date{font-size:20px}.search-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}.search-row button{white-space:nowrap;padding:11px 12px}.plan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.plan-actions button{padding:10px 6px;font-size:12px;line-height:1.25}.ex-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;margin:0 0 7px}.ex-row button{padding:9px 11px}#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#512632;color:#f5e9ec;border:1px solid #79404f;padding:11px 18px;border-radius:12px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{padding:16px;text-align:center;color:var(--muted);background:var(--panel);border-radius:12px}
 @media(max-width:480px){.ex-row{grid-template-columns:1fr auto}.ex-row input:first-child{grid-column:1/-1}}
 .ex-row.managed-ex-item input:first-child,.ex-row.add-ex input:first-child{grid-column:auto}
@@ -99,7 +99,7 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
   <div id="planList"></div>
   <div class="card" id="recordCard" hidden>
     <div class="row between"><h2>Registra sessione</h2><button type="button" class="secondary close-record" onclick="closeRecord()">Chiudi ✕</button></div>
-    <label>Data allenamento</label><input id="sessionDate" type="date">
+    <label>Data allenamento</label><input id="sessionDate" type="date" max="">
     <label>Seleziona la scheda</label><select id="sessionPlan" onchange="loadPlanExercises()"><option value="">Scegli una scheda</option></select>
     <div id="sessionExercises"></div>
     <div class="row" style="margin-top:12px">
@@ -118,7 +118,7 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
   <div class="calendar-head"><div class="weekday">Lun</div><div class="weekday">Mar</div><div class="weekday">Mer</div><div class="weekday">Gio</div><div class="weekday">Ven</div><div class="weekday">Sab</div><div class="weekday">Dom</div></div>
   <div class="calendar" id="calendarGrid"></div>
   <div class="card" style="margin-top:13px">
-    <div class="day-head"><h3 id="dayTitle">Seleziona un giorno</h3><button class="secondary prog" onclick="scheduleForSelected()">＋ Programma</button></div>
+    <div class="day-head"><h3 id="dayTitle">Seleziona un giorno</h3><div id="dayActions" class="day-actions"></div></div>
     <div id="daySessions" class="muted small">Tocca una data per consultare o programmare un allenamento.</div>
   </div>
   <div class="small" style="margin:8px 3px"><span style="color:#3fb871">●</span> allenamento svolto · <span style="color:#a3314f">●</span> allenamento programmato</div>
@@ -372,8 +372,8 @@ function renderPlans(){
 }
 let pendingSched=null,fromCal=false;
 function registerFromCalendar(planId,schedId){tab('plans');selectPlan(planId,schedId);fromCal=true}
-function selectPlan(id,schedId){pendingSched=schedId||null;$('sessionPlan').value=id;$('sessionDate').value=today();$('recordCard').hidden=false;loadPlanExercises();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
-function openRecord(){if(!db.plans.length){toast('Crea prima una scheda');return}pendingSched=null;fromCal=false;$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('recordCard').hidden=false;$('recordCard').scrollIntoView({behavior:'smooth',block:'start'});toast('Seleziona la scheda')}
+function selectPlan(id,schedId){pendingSched=schedId||null;$('sessionPlan').value=id;$('sessionDate').value=today();$('sessionDate').max=today();$('recordCard').hidden=false;loadPlanExercises();$('recordCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function openRecord(){if(!db.plans.length){toast('Crea prima una scheda');return}pendingSched=null;fromCal=false;$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('sessionDate').max=today();$('recordCard').hidden=false;$('recordCard').scrollIntoView({behavior:'smooth',block:'start'});toast('Seleziona la scheda')}
 function closeRecord(){pendingSched=null;fromCal=false;$('recordCard').hidden=true;$('sessionExercises').innerHTML='';$('sessionPlan').value=''}
 function homeCreate(){tab('plans');openPlanCreator()}
 function homeRecord(){tab('plans');window.scrollTo({top:0});toast(db.plans.length?'Seleziona allenamento':'Crea prima una scheda')}
@@ -409,7 +409,7 @@ function saveSession(){
  let date=$('sessionDate').value||today();if(date>today()){toast('Il viaggio nel tempo non esiste!');return}
  db.sessions.push({id:uid(),date,planId:p.id,exercises});
  {let i=pendingSched?db.scheduled.findIndex(x=>x.id===pendingSched):-1;if(i<0)i=db.scheduled.findIndex(x=>x.date===date&&x.planId===p.id);if(i>-1)db.scheduled.splice(i,1);pendingSched=null}
- save();$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('recordCard').hidden=true;pendingSched=null;if(fromCal){fromCal=false;selectedDate=date;calDate=new Date(date+'T12:00:00');tab('calendar');window.scrollTo({top:0});toast('Allenamento registrato')}else toast('Allenamento salvato');
+ save();$('sessionExercises').innerHTML='';$('sessionPlan').value='';$('sessionDate').value=today();$('sessionDate').max=today();$('recordCard').hidden=true;pendingSched=null;if(fromCal){fromCal=false;selectedDate=date;calDate=new Date(date+'T12:00:00');tab('calendar');window.scrollTo({top:0});toast('Allenamento registrato')}else toast('Allenamento salvato');
 }
 function renderHome(){
  $('nSessions').textContent=db.sessions.length;$('nPlans').textContent=db.plans.length;
@@ -429,9 +429,20 @@ function renderCalendar(){
  for(let d=1;d<=days;d++){let date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let done=db.sessions.some(s=>s.date===date),planned=db.scheduled.some(s=>s.date===date);html+=`<button class="day ${selectedDate===date?'selected':''}" onclick="selectDay('${date}')">${d}<span class="dots">${planned?'<i class="dot planned"></i>':''}${done?'<i class="dot done"></i>':''}</span></button>`}
  $('calendarGrid').innerHTML=html;renderSelectedDay();
 }
-function selectDay(date){selectedDate=date;renderCalendar();if(pickingDate){pickingDate=false;scheduleForSelected()}}
+function selectDay(date){selectedDate=date;renderCalendar();if(pickingDate){pickingDate=false;if(date<today()){toast('Non puoi programmare nei giorni passati');return}scheduleForSelected()}}
 function renderSelectedDay(){
+ const t=today();
  $('dayTitle').textContent=fmt(selectedDate);
+ const actionsEl=$('dayActions');
+ if(actionsEl){
+   if(selectedDate<t){
+     actionsEl.innerHTML=`<button class="secondary prog" onclick="recordForSelected()">＋ Registra</button>`;
+   }else if(selectedDate===t){
+     actionsEl.innerHTML=`<button class="secondary prog" onclick="recordForSelected()">＋ Registra</button><button class="secondary prog" onclick="scheduleForSelected()">＋ Programma</button>`;
+   }else{
+     actionsEl.innerHTML=`<button class="secondary prog" onclick="scheduleForSelected()">＋ Programma</button>`;
+   }
+ }
  let sessions=db.sessions.filter(s=>s.date===selectedDate),plans=db.scheduled.filter(s=>s.date===selectedDate),html='';
  sessions.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);const nEx=(s.exercises||[]).length;html+=`<div class="item rel"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Allenamento')}</b><button class="ib" aria-label="Modifica allenamento" onclick="editSession('${s.id}')">${PEN}</button></div><span class="pill tag-done">Svolto</span></div>${(s.exercises||[]).map((e,i)=>{let ex=db.exercises.find(x=>x.id===e.exerciseId);let sets=e.sets||[];return `<div class="small ${i===nEx-1?'last-ex':''}" style="margin-top:6px">${esc(ex?.name||'Esercizio')}: ${e.run?runText(e.run):sets.map(x=>`Kg: ${esc(x.kg||'—')} · Rip.: ${esc(x.reps||'—')}`).join(' / ')}${e.restMin?` · rec ${esc(fmtRest(e.restMin))}`:''}${e.note?` · ${esc(e.note)}`:''}</div>`}).join('')}${nEx?`<button class="danger del-abs" onclick="removeSession('${s.id}')">Elimina</button>`:`<div class="row nw" style="margin-top:10px"><button class="danger push" onclick="removeSession('${s.id}')">Elimina</button></div>`}</div>`});
  plans.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b><button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button></div><span class="pill tag-plan">Programmato</span></div>${goalLines(s)}<div class="row between" style="margin-top:10px"><button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button><button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`});
@@ -439,7 +450,7 @@ function renderSelectedDay(){
 }
 function removeSession(id){if(confirm('Eliminare questo allenamento registrato?')){db.sessions=db.sessions.filter(x=>x.id!==id);save()}}
 function editSession(id){const s=db.sessions.find(x=>x.id===id);if(!s)return;
- openModal('Modifica allenamento',`<label>Data</label><input id="esDate" type="date" value="${s.date}" required><div id="editSessionList" class="sortable-container" style="margin-top:6px">${(s.exercises||[]).map((e,i)=>{const ex=db.exercises.find(x=>x.id===e.exerciseId);const sets=e.sets?.length?e.sets:[{kg:'',reps:''}];const run=e.run||isRun(ex);const r=e.run||{};return `<div class="exercise drag-item" data-orig-idx="${i}"><div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="modal-session"')}<h3>${esc(ex?.name||'Esercizio')}</h3></div>`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-k="pace" ${TI} value="${esc(r.pace||'')}"></div><div><label>Km percorsi</label><input data-k="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(r.km||'')}"></div></div>`:sets.map((st,j)=>j===0?`<div class="exercise-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div><div><label>Recupero</label><input data-k="rest" ${TI} value="${esc(fmtRest(e.restMin))}"></div></div>`:`<div class="exercise-grid" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div></div>`).join(''))+`<label>Note</label><input data-k="note" value="${esc(e.note)}"></div>`}).join('')}</div>`,()=>{
+ openModal('Modifica allenamento',`<label>Data</label><input id="esDate" type="date" value="${s.date}" max="${today()}" required><div id="editSessionList" class="sortable-container" style="margin-top:6px">${(s.exercises||[]).map((e,i)=>{const ex=db.exercises.find(x=>x.id===e.exerciseId);const sets=e.sets?.length?e.sets:[{kg:'',reps:''}];const run=e.run||isRun(ex);const r=e.run||{};return `<div class="exercise drag-item" data-orig-idx="${i}"><div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="modal-session"')}<h3>${esc(ex?.name||'Esercizio')}</h3></div>`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-k="pace" ${TI} value="${esc(r.pace||'')}"></div><div><label>Km percorsi</label><input data-k="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(r.km||'')}"></div></div>`:sets.map((st,j)=>j===0?`<div class="exercise-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div><div><label>Recupero</label><input data-k="rest" ${TI} value="${esc(fmtRest(e.restMin))}"></div></div>`:`<div class="exercise-grid" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div></div>`).join(''))+`<label>Note</label><input data-k="note" value="${esc(e.note)}"></div>`}).join('')}</div>`,()=>{
   const d=$('esDate').value;if(!d)return false;if(d>today()){toast('Il viaggio nel tempo non esiste!');return false}
   s.date=d;
   const reorderedExercises=[];
@@ -516,7 +527,22 @@ function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;
  });
  refreshGoals(x.exerciseIds,true)
 }
+function recordForSelected(){
+ if(selectedDate>today()){toast('Non puoi registrare allenamenti nel futuro');return}
+ if(!db.plans.length){toast('Crea prima una scheda');return}
+ const date=selectedDate;
+ tab('plans');
+ pendingSched=null;
+ fromCal=true;
+ $('sessionExercises').innerHTML='';
+ $('sessionPlan').value='';
+ $('sessionDate').value=date;
+ $('recordCard').hidden=false;
+ $('recordCard').scrollIntoView({behavior:'smooth',block:'start'});
+ toast('Seleziona la scheda');
+}
 function scheduleForSelected(){
+ if(selectedDate<today()){toast('Non puoi programmare nei giorni passati');return}
  if(!db.plans.length){alert('Crea prima una scheda nella sezione Scheda.');return}
  goalCache={};
  openModal('Programma allenamento',`<label>Data</label><input id="scheduleDate" type="date" value="${selectedDate<today()?today():selectedDate}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,false)">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{let date=$('scheduleDate').value,planId=$('schedulePlan').value;if(!date||!planId)return false;if(date<today()){alert('Puoi programmare solo da oggi in avanti.');return false}db.scheduled.push({id:uid(),date,planId,exerciseIds:[...(db.plans.find(p=>p.id===planId)?.exerciseIds||[])],goals:finalGoals(planId)});selectedDate=date;calDate=new Date(date+'T12:00:00');save()});refreshGoals(null,false)
@@ -525,7 +551,7 @@ function removeSchedule(id){db.scheduled=db.scheduled.filter(x=>x.id!==id);save(
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitlog-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(event){let f=event.target.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.plans)||!Array.isArray(x.sessions)||!Array.isArray(x.exercises))throw Error();if(!confirm('Importare il backup? I dati attuali verranno sostituiti.'))return;x.scheduled||=[];db=x;save();alert('Backup ripristinato.')}catch(e){alert('File di backup non valido.')}};r.readAsText(f);event.target.value=''}
 function renderAll(){renderHome();renderPlans();if($('calendar').classList.contains('active'))renderCalendar()}
-$('sessionDate').value=today();
+$('sessionDate').value=today();$('sessionDate').max=today();
 if(pruneScheduled())localStorage.setItem('fitlog-v1',JSON.stringify(db));
 renderAll();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(pruneScheduled())localStorage.setItem('fitlog-v1',JSON.stringify(db));renderAll()}});

@@ -1,4 +1,4 @@
-FitLog — aggiornamento soglia scorrimento verso il primo esercizio
+FitLog — aggiornamento pulsanti Registra / Programma nel Calendario
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,7 +6,9 @@ FitLog — aggiornamento soglia scorrimento verso il primo esercizio
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Lo scambio verso l'alto ora scatta appena il bordo superiore dell'elemento trascinato raggiunge la metà dell'esercizio sopra di lui (incluso il primo della lista), facendolo scendere di 1 posizione precisa prima ancora di toccare il limite superiore del binario.
-- Tutti gli elementi restano rigorosamente vincolati nei binari della lista senza sovrapposizioni.
+- Giorni passati nel calendario: mostrano solo il pulsante "+ Registra" (non più "+ Programma"), aprendo la registrazione già preimpostata sulla data selezionata e riportando al calendario al salvataggio.
+- Giorno corrente (oggi): mostra entrambi i pulsanti "+ Registra" e "+ Programma".
+- Giorni futuri: mostrano solo "+ Programma".
+- Blocco completo della programmazione nel passato e della registrazione nel futuro (anche nei selettori data).
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
