@@ -34,6 +34,8 @@ button:disabled{opacity:.45}
 .action span{font-size:12px;opacity:.75;font-weight:500}
 .item{padding:11px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
 .exercise{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}
+.exercise-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.exercise-head h3{margin:0;flex:1;min-width:0}
 .exercise-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .ib{letter-spacing:0}.exercise-grid label{margin:0 0 4px}.exercise-grid input{padding:10px 7px;text-align:center}
 .calendar-head{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -53,10 +55,11 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .order-btn:disabled{opacity:.22}
 .summary-ex-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;will-change:transform}
 .summary-ex-row .summary-ex-text{flex:1;min-width:0}
+.sortable-container{position:relative}
+.drag-item{will-change:transform;position:relative;z-index:1}
+.drag-item.is-dragging{z-index:20;box-shadow:0 8px 20px #0009;background:#2b1920;border-color:#965568;border-radius:9px}
 .drag-handle{width:30px;height:28px;min-height:28px;padding:0;border-radius:7px;background:#211619;border:1px solid var(--line);color:#d7b8c0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:0}
 .drag-handle:active,.dragging-handle{cursor:grabbing;background:#512632;border-color:#965568;color:#f5e9ec}
-.drag-placeholder{border:1px dashed #965568;background:#2b171d55;border-radius:8px;box-sizing:border-box}
-.drag-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:#2b1920;border:1px solid #965568;border-radius:10px;padding:5px 4px;color:#f5e9ec;box-shadow:0 12px 28px #000c;display:flex;align-items:center;gap:8px;box-sizing:border-box}
 .ex-del{width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:14px;letter-spacing:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:390px){.exercise-grid{gap:5px}.exercise-grid input{font-size:14px;padding:9px 4px}.day{min-height:42px}}
 </style>
@@ -154,83 +157,66 @@ function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.tog
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function openModal(title,body,onSave){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').showModal();$('modalForm').onsubmit=e=>{e.preventDefault();if(onSave()===false)return;$('modal').close()}}
 
-// Trascinamento su binari verticali con spostamento animato in tempo reale degli elementi vicini
+// Trascinamento su binari verticali stretti:
+// L'elemento afferrato scorre SOLO dentro i limiti della propria lista e gli altri elementi
+// si spostano esattamente di una casella (prendendo il posto esatto del precedente/successivo)
+// senza mai sovrapporsi ad altri esercizi o al titolo della scheda.
 let dragState=null;
 
 function handleGripPointerDown(e,meta){
   if(e.button!==undefined&&e.button!==0)return;
   const handleEl=e.currentTarget;
-  const rowEl=handleEl.closest('[data-drag-idx]');
+  const rowEl=handleEl.closest('.drag-item');
   if(!rowEl)return;
   const containerEl=rowEl.parentElement;
   if(!containerEl)return;
 
-  const allRows=[...containerEl.querySelectorAll(':scope > [data-drag-idx]')];
-  if(allRows.length<2)return;
+  const items=[...containerEl.querySelectorAll(':scope > .drag-item')];
+  if(items.length<2)return;
 
   e.preventDefault();
   e.stopPropagation();
 
-  const fromIndex=allRows.indexOf(rowEl);
-  const startRect=rowEl.getBoundingClientRect();
-  const containerRect=containerEl.getBoundingClientRect();
+  const fromIndex=items.indexOf(rowEl);
+  // Misura le posizioni originali (offsetTop e offsetHeight) di ciascun elemento nella lista
+  const slots=items.map(el=>({
+    el,
+    top:el.offsetTop,
+    height:el.offsetHeight
+  }));
 
-  // Calcola l'altezza effettiva incluso lo spazio tra righe (passo verticale)
-  const stepY=allRows.length>1
-    ?(allRows[1].getBoundingClientRect().top-allRows[0].getBoundingClientRect().top)
-    :startRect.height;
+  // Calcola lo spazio (gap/margin) tra elementi consecutivi
+  const gap=slots.length>1?Math.max(0,slots[1].top-(slots[0].top+slots[0].height)):0;
 
-  // Segnaposto fisso nello spazio liberato dall'elemento afferrato
-  const placeholder=document.createElement('div');
-  placeholder.className='drag-placeholder';
-  placeholder.style.height=startRect.height+'px';
-  placeholder.style.width=startRect.width+'px';
+  const startClientY=e.clientY;
+  const minDeltaY=slots[0].top-slots[fromIndex].top;
+  const maxDeltaY=(slots[slots.length-1].top+slots[slots.length-1].height)-(slots[fromIndex].top+slots[fromIndex].height);
 
-  // Elemento flottante bloccato sull'asse X (binario verticale)
-  const ghost=document.createElement('div');
-  ghost.className='drag-ghost';
-  ghost.style.width=startRect.width+'px';
-  ghost.style.height=startRect.height+'px';
-  ghost.innerHTML=rowEl.innerHTML;
-  const ghostHandle=ghost.querySelector('.drag-handle');
-  if(ghostHandle)ghostHandle.classList.add('dragging-handle');
+  rowEl.classList.add('is-dragging');
+  handleEl.classList.add('dragging-handle');
 
-  rowEl.style.display='none';
-  containerEl.insertBefore(placeholder,rowEl);
-  document.body.appendChild(ghost);
-
-  const offsetY=e.clientY-startRect.top;
-  const lockedX=Math.round(startRect.left);
-
-  // Limiti verticali del binario (dentro la lista)
-  const minTop=containerRect.top-4;
-  const maxTop=containerRect.bottom-startRect.height+4;
-
-  const updateGhostY=(clientY)=>{
-    const clampedTop=Math.max(minTop,Math.min(maxTop,clientY-offsetY));
-    ghost.style.transform=`translate3d(${lockedX}px,${Math.round(clampedTop)}px,0)`;
-    return clampedTop;
-  };
-  updateGhostY(e.clientY);
-
-  // Altri elementi visibili (escluso quello trascinato)
-  const siblingRows=allRows.filter(r=>r!==rowEl);
-  siblingRows.forEach(r=>{
-    r.style.transition='transform 180ms cubic-bezier(.2,.8,.2,1)';
-    r.style.transform='translate3d(0,0,0)';
+  items.forEach(el=>{
+    el.style.transform='translate3d(0,0,0)';
+    if(el!==rowEl){
+      el.style.transition='transform 160ms cubic-bezier(.2,.8,.2,1)';
+    }else{
+      el.style.transition='none';
+    }
   });
 
   dragState={
     ...meta,
     fromIndex,
     targetIndex:fromIndex,
-    stepY,
+    items,
+    slots,
+    gap,
     rowEl,
+    handleEl,
     containerEl,
-    siblingRows,
-    placeholder,
-    ghost,
-    updateGhostY
+    startClientY,
+    minDeltaY,
+    maxDeltaY
   };
 
   window.addEventListener('pointermove',onDragPointerMove,{passive:false});
@@ -238,43 +224,62 @@ function handleGripPointerDown(e,meta){
   window.addEventListener('pointercancel',onDragPointerUp);
 }
 
+function computeSlotLayout(st,targetIndex){
+  // Simula l'ordine risultante se l'elemento fromIndex viene spostato a targetIndex
+  const order=st.slots.map((_,i)=>i);
+  const [moved]=order.splice(st.fromIndex,1);
+  order.splice(targetIndex,0,moved);
+
+  let cursorY=st.slots[0].top;
+  const targetTops=new Array(st.slots.length);
+  for(let pos=0;pos<order.length;pos++){
+    const origIdx=order[pos];
+    targetTops[origIdx]=cursorY;
+    cursorY+=st.slots[origIdx].height+st.gap;
+  }
+  return targetTops;
+}
+
 function onDragPointerMove(e){
   if(!dragState)return;
   e.preventDefault();
   const st=dragState;
-  const currentTop=st.updateGhostY(e.clientY);
-  const currentCenterY=currentTop+st.ghost.offsetHeight/2;
 
-  // Calcola il nuovo indice in base alla posizione verticale rispetto ai centri delle righe
-  let newTarget=0;
-  for(let i=0;i<st.siblingRows.length;i++){
-    const r=st.siblingRows[i];
-    // Posizione originale della riga (senza transform)
-    const origIdx=i<st.fromIndex?i:i+1;
-    const origTop=st.containerEl.getBoundingClientRect().top+(origIdx*st.stepY);
-    const origMid=origTop+r.offsetHeight/2;
-    if(currentCenterY>origMid){
-      newTarget=i+1;
+  // Vincola lo spostamento verticale rigorosamente entro i binari della lista (dal primo all'ultimo elemento)
+  const rawDeltaY=e.clientY-st.startClientY;
+  const clampedDeltaY=Math.max(st.minDeltaY,Math.min(st.maxDeltaY,rawDeltaY));
+  st.rowEl.style.transform=`translate3d(0,${Math.round(clampedDeltaY)}px,0)`;
+
+  const draggedCenterY=st.slots[st.fromIndex].top+clampedDeltaY+(st.slots[st.fromIndex].height/2);
+
+  // Calcola la posizione corrente dei centri degli altri elementi e determina il nuovo indice
+  const currentTops=computeSlotLayout(st,st.targetIndex);
+  let newTarget=st.targetIndex;
+
+  // Controlla uno scatto alla volta (casella adiacente) per evitare salti bruschi
+  if(newTarget>0){
+    const prevOrigIdx=newTarget<=st.fromIndex?newTarget-1:newTarget;
+    const prevCenter=currentTops[prevOrigIdx]+st.slots[prevOrigIdx].height/2;
+    if(draggedCenterY<prevCenter){
+      newTarget--;
+    }
+  }
+  if(newTarget<st.slots.length-1){
+    const nextOrigIdx=newTarget<st.fromIndex?newTarget:newTarget+1;
+    const nextCenter=currentTops[nextOrigIdx]+st.slots[nextOrigIdx].height/2;
+    if(draggedCenterY>nextCenter){
+      newTarget++;
     }
   }
 
   if(newTarget!==st.targetIndex){
     st.targetIndex=newTarget;
-    // Sposta visivamente in tempo reale gli esercizi vicini per far vedere lo scambio di posto
-    st.siblingRows.forEach((r,i)=>{
-      const origIdx=i<st.fromIndex?i:i+1;
-      let shift=0;
-      if(st.fromIndex<newTarget && origIdx>st.fromIndex && origIdx<=newTarget){
-        shift=-st.stepY;
-      }else if(st.fromIndex>newTarget && origIdx>=newTarget && origIdx<st.fromIndex){
-        shift=st.stepY;
-      }
-      r.style.transform=`translate3d(0,${Math.round(shift)}px,0)`;
+    const updatedTops=computeSlotLayout(st,newTarget);
+    st.slots.forEach((slot,origIdx)=>{
+      if(origIdx===st.fromIndex)return;
+      const dy=updatedTops[origIdx]-slot.top;
+      slot.el.style.transform=`translate3d(0,${Math.round(dy)}px,0)`;
     });
-
-    // Sposta anche il segnaposto tratteggiato nella posizione di destinazione
-    const refNode=st.siblingRows[newTarget]||null;
-    st.containerEl.insertBefore(st.placeholder,refNode);
   }
 }
 
@@ -285,12 +290,11 @@ function onDragPointerUp(){
   window.removeEventListener('pointerup',onDragPointerUp);
   window.removeEventListener('pointercancel',onDragPointerUp);
 
-  st.ghost.remove();
-  st.placeholder.remove();
-  st.rowEl.style.display='';
-  st.siblingRows.forEach(r=>{
-    r.style.transition='';
-    r.style.transform='';
+  st.rowEl.classList.remove('is-dragging');
+  st.handleEl.classList.remove('dragging-handle');
+  st.items.forEach(el=>{
+    el.style.transition='';
+    el.style.transform='';
   });
 
   const fromIdx=st.fromIndex;
@@ -307,31 +311,16 @@ function onDragPointerUp(){
         p.exerciseIds=arr;
         save();
       }
-    }else if(st.kind==='session'){
-      const s=db.sessions.find(x=>x.id===st.sessionId);
-      if(s?.exercises){
-        const arr=[...s.exercises];
-        const [moved]=arr.splice(fromIdx,1);
-        arr.splice(toIdx,0,moved);
-        s.exercises=arr;
-        save();
-      }
-    }else if(st.kind==='scheduled'){
-      const sc=db.scheduled.find(x=>x.id===st.schedId);
-      if(sc){
-        const p=db.plans.find(x=>x.id===sc.planId);
-        const arr=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];
-        const [moved]=arr.splice(fromIdx,1);
-        arr.splice(toIdx,0,moved);
-        sc.exerciseIds=arr;
-        save();
-      }
+    }else if(st.kind==='modal-session'||st.kind==='modal-scheduled'){
+      // Riordina direttamente i nodi nel DOM della finestra di modifica così eventuali dati digitati restano intatti
+      const refNode=st.items[toIdx+(fromIdx<toIdx?1:0)]||null;
+      st.containerEl.insertBefore(st.rowEl,refNode);
     }
   }
 }
 
-function gripHtml(ariaLabel){
-  return `<button type="button" class="drag-handle" aria-label="${esc(ariaLabel)}" title="Tieni premuto e trascina verticalmente per spostare">${GRIP}</button>`;
+function gripHtml(ariaLabel,extraAttrs=''){
+  return `<button type="button" class="drag-handle" aria-label="${esc(ariaLabel)}" title="Tieni premuto e trascina verticalmente per spostare" ${extraAttrs}>${GRIP}</button>`;
 }
 
 let selIds=new Set();
@@ -354,16 +343,14 @@ function bindDragHandles(rootEl){
   rootEl.querySelectorAll('.drag-handle[data-kind]').forEach(btn=>{
     const meta={
       kind:btn.dataset.kind,
-      planId:btn.dataset.planId,
-      sessionId:btn.dataset.sessionId,
-      schedId:btn.dataset.schedId
+      planId:btn.dataset.planId
     };
     btn.onpointerdown=e=>handleGripPointerDown(e,meta);
   });
 }
 
 function renderPlans(){
- $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div class="plan-ex-sortable" style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id,i)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex.name)}</span></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea scheda”.</div>';
+ $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div class="plan-ex-sortable sortable-container" style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row drag-item">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex.name)}</span></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea scheda”.</div>';
  $('planList').querySelectorAll('.plan-ex-sortable').forEach((box,pIdx)=>{
    const planId=db.plans[pIdx]?.id;
    if(!planId)return;
@@ -435,24 +422,33 @@ function selectDay(date){selectedDate=date;renderCalendar();if(pickingDate){pick
 function renderSelectedDay(){
  $('dayTitle').textContent=fmt(selectedDate);
  let sessions=db.sessions.filter(s=>s.date===selectedDate),plans=db.scheduled.filter(s=>s.date===selectedDate),html='';
- sessions.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);const nEx=(s.exercises||[]).length;html+=`<div class="item rel"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Allenamento')}</b><button class="ib" aria-label="Modifica allenamento" onclick="editSession('${s.id}')">${PEN}</button></div><span class="pill tag-done">Svolto</span></div><div class="cal-sortable" data-kind="session" data-session-id="${s.id}" style="margin-top:6px">${(s.exercises||[]).map((e,i)=>{let ex=db.exercises.find(x=>x.id===e.exerciseId);let sets=e.sets||[];return `<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex?.name||'Esercizio')}: ${e.run?runText(e.run):sets.map(x=>`Kg: ${esc(x.kg||'—')} · Rip.: ${esc(x.reps||'—')}`).join(' / ')}${e.restMin?` · rec ${esc(fmtRest(e.restMin))}`:''}${e.note?` · ${esc(e.note)}`:''}</span></div>`}).join('')}</div>${nEx?`<button class="danger del-abs" onclick="removeSession('${s.id}')">Elimina</button>`:`<div class="row nw" style="margin-top:10px"><button class="danger push" onclick="removeSession('${s.id}')">Elimina</button></div>`}</div>`});
- plans.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b><button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button></div><span class="pill tag-plan">Programmato</span></div><div class="cal-sortable" data-kind="scheduled" data-sched-id="${s.id}" style="margin-top:6px">${goalLines(s)}</div><div class="row between" style="margin-top:10px"><button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button><button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`});
+ sessions.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);const nEx=(s.exercises||[]).length;html+=`<div class="item rel"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Allenamento')}</b><button class="ib" aria-label="Modifica allenamento" onclick="editSession('${s.id}')">${PEN}</button></div><span class="pill tag-done">Svolto</span></div>${(s.exercises||[]).map((e,i)=>{let ex=db.exercises.find(x=>x.id===e.exerciseId);let sets=e.sets||[];return `<div class="small ${i===nEx-1?'last-ex':''}" style="margin-top:6px">${esc(ex?.name||'Esercizio')}: ${e.run?runText(e.run):sets.map(x=>`Kg: ${esc(x.kg||'—')} · Rip.: ${esc(x.reps||'—')}`).join(' / ')}${e.restMin?` · rec ${esc(fmtRest(e.restMin))}`:''}${e.note?` · ${esc(e.note)}`:''}</div>`}).join('')}${nEx?`<button class="danger del-abs" onclick="removeSession('${s.id}')">Elimina</button>`:`<div class="row nw" style="margin-top:10px"><button class="danger push" onclick="removeSession('${s.id}')">Elimina</button></div>`}</div>`});
+ plans.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b><button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button></div><span class="pill tag-plan">Programmato</span></div>${goalLines(s)}<div class="row between" style="margin-top:10px"><button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button><button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`});
  $('daySessions').innerHTML=html||'<span class="muted">Nessun allenamento per questa data.</span>';
- $('daySessions').querySelectorAll('.cal-sortable').forEach(box=>{
-   box.querySelectorAll('.drag-handle').forEach(h=>{
-     h.dataset.kind=box.dataset.kind;
-     if(box.dataset.sessionId)h.dataset.sessionId=box.dataset.sessionId;
-     if(box.dataset.schedId)h.dataset.schedId=box.dataset.schedId;
-   });
- });
- bindDragHandles($('daySessions'));
 }
 function removeSession(id){if(confirm('Eliminare questo allenamento registrato?')){db.sessions=db.sessions.filter(x=>x.id!==id);save()}}
 function editSession(id){const s=db.sessions.find(x=>x.id===id);if(!s)return;
- openModal('Modifica allenamento',`<label>Data</label><input id="esDate" type="date" value="${s.date}" required>${(s.exercises||[]).map((e,i)=>{const ex=db.exercises.find(x=>x.id===e.exerciseId);const sets=e.sets?.length?e.sets:[{kg:'',reps:''}];const run=e.run||isRun(ex);const r=e.run||{};return `<div class="exercise"><h3>${esc(ex?.name||'Esercizio')}</h3>`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-k="pace" data-i="${i}" ${TI} value="${esc(r.pace||'')}"></div><div><label>Km percorsi</label><input data-k="km" data-i="${i}" type="number" inputmode="decimal" min="0" step=".01" value="${esc(r.km||'')}"></div></div>`:sets.map((st,j)=>j===0?`<div class="exercise-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-i="${i}" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-i="${i}" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div><div><label>Recupero</label><input data-k="rest" data-i="${i}" ${TI} value="${esc(fmtRest(e.restMin))}"></div></div>`:`<div class="exercise-grid" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-i="${i}" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-i="${i}" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div></div>`).join(''))+`<label>Note</label><input data-k="note" data-i="${i}" value="${esc(e.note)}"></div>`}).join('')}`,()=>{
+ openModal('Modifica allenamento',`<label>Data</label><input id="esDate" type="date" value="${s.date}" required><div id="editSessionList" class="sortable-container" style="margin-top:6px">${(s.exercises||[]).map((e,i)=>{const ex=db.exercises.find(x=>x.id===e.exerciseId);const sets=e.sets?.length?e.sets:[{kg:'',reps:''}];const run=e.run||isRun(ex);const r=e.run||{};return `<div class="exercise drag-item" data-orig-idx="${i}"><div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="modal-session"')}<h3>${esc(ex?.name||'Esercizio')}</h3></div>`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-k="pace" ${TI} value="${esc(r.pace||'')}"></div><div><label>Km percorsi</label><input data-k="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(r.km||'')}"></div></div>`:sets.map((st,j)=>j===0?`<div class="exercise-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div><div><label>Recupero</label><input data-k="rest" ${TI} value="${esc(fmtRest(e.restMin))}"></div></div>`:`<div class="exercise-grid" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><div><label>Kg</label><input data-k="kg" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.kg)}"></div><div><label>Ripetizioni</label><input data-k="reps" data-j="${j}" type="text" inputmode="text" autocomplete="off" value="${esc(st.reps)}"></div></div>`).join(''))+`<label>Note</label><input data-k="note" value="${esc(e.note)}"></div>`}).join('')}</div>`,()=>{
   const d=$('esDate').value;if(!d)return false;if(d>today()){toast('Il viaggio nel tempo non esiste!');return false}
-  s.date=d;document.querySelectorAll('#modalBody [data-k]').forEach(inp=>{const e=s.exercises[+inp.dataset.i],k=inp.dataset.k;if(k==='kg'||k==='reps'){e.sets||=[];const j=+inp.dataset.j;e.sets[j]??={kg:'',reps:''};e.sets[j][k]=inp.value}else if(k==='pace'||k==='km'){e.run||={};e.run[k]=inp.value}else if(k==='rest')e.restMin=inp.value;else e.note=inp.value});
-  selectedDate=d;calDate=new Date(d+'T12:00:00');save()})}
+  s.date=d;
+  const reorderedExercises=[];
+  document.querySelectorAll('#editSessionList > .exercise').forEach(card=>{
+    const origIdx=+card.dataset.origIdx;
+    const e=s.exercises[origIdx];
+    if(!e)return;
+    card.querySelectorAll('[data-k]').forEach(inp=>{
+      const k=inp.dataset.k;
+      if(k==='kg'||k==='reps'){e.sets||=[];const j=+inp.dataset.j;e.sets[j]??={kg:'',reps:''};e.sets[j][k]=inp.value}
+      else if(k==='pace'||k==='km'){e.run||={};e.run[k]=inp.value}
+      else if(k==='rest')e.restMin=inp.value;
+      else e.note=inp.value;
+    });
+    reorderedExercises.push(e);
+  });
+  s.exercises=reorderedExercises;
+  selectedDate=d;calDate=new Date(d+'T12:00:00');save()});
+ bindDragHandles($('editSessionList'));
+}
 const isRun=ex=>/corsa/i.test(ex?.name||'');
 function fmtRest(v){v=String(v??'').trim();if(!v)return '';if(/^\d+:\d{2}$/.test(v))return v;const n=parseFloat(v.replace(',','.'));if(isNaN(n))return v;const t=Math.round(n*60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function timerInput(el){let d=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(-5);if(!d){el.value='';return}d=d.padStart(3,'0');el.value=d.slice(0,-2)+':'+d.slice(-2)}
@@ -477,22 +473,43 @@ function previousPlanGoals(planId){
  return out;
 }
 function seedGoalCache(planId){const prev=previousPlanGoals(planId);Object.entries(prev).forEach(([id,g])=>{if(!goalCache[id])goalCache[id]=g;else Object.keys(g).forEach(k=>{if(!goalCache[id][k])goalCache[id][k]=g[k]})})}
-function goalSectionHtml(){return `<label>Obiettivi (facoltativi)</label><div class="small" style="margin:-2px 0 6px">Compila solo gli esercizi per cui vuoi fissare un obiettivo. Recupero e ritmo: scrivi solo le cifre, i due punti si aggiungono da soli (45 → 0:45, 130 → 1:30).</div><div id="goalBox" style="max-height:34vh;overflow:auto"></div>`}
-function goalFieldsHtml(planId){const p=db.plans.find(x=>x.id===planId);return (p?.exerciseIds||[]).map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=goalCache[id]||{};
+function goalSectionHtml(){return `<label>Obiettivi (facoltativi)</label><div class="small" style="margin:-2px 0 6px">Compila solo gli esercizi per cui vuoi fissare un obiettivo. Recupero e ritmo: scrivi solo le cifre, i due punti si aggiungono da soli (45 → 0:45, 130 → 1:30).</div><div id="goalBox" class="sortable-container" style="max-height:34vh;overflow:auto"></div>`}
+function goalFieldsHtml(planId,customOrder,allowDrag=false){
+ const p=db.plans.find(x=>x.id===planId);
+ const baseIds=customOrder?.length?customOrder:(p?.exerciseIds||[]);
+ // Assicura che eventuali nuovi esercizi della scheda non vadano persi
+ const extraIds=(p?.exerciseIds||[]).filter(id=>!baseIds.includes(id));
+ const orderedIds=[...baseIds,...extraIds];
+ return orderedIds.map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=goalCache[id]||{};
  const body=isRun(e)?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr"><div><label>Ritmo (min/km)</label><input data-g="pace" ${TI} value="${esc(g.pace||'')}" placeholder="5:30"></div><div><label>Km</label><input data-g="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g.km||'')}" placeholder="—"></div></div>`
  :`<div class="exercise-grid"><div><label>Kg</label><input data-g="kg" type="text" inputmode="text" autocomplete="off" value="${esc(g.kg||'')}" placeholder="Es. 10kg e 12kg"></div><div><label>Rip.</label><input data-g="reps" type="text" inputmode="text" autocomplete="off" value="${esc(g.reps||'')}" placeholder="Es. 2x10 1x12"></div><div><label>Recupero</label><input data-g="rest" ${TI} value="${esc(fmtRest(g.rest))}" placeholder="0:45"></div></div>`;
- return `<div class="exercise goal-row" data-ex="${id}"><h3>${esc(e.name)}</h3>${body}</div>`}).join('')||'<div class="empty">Questa scheda non contiene esercizi.</div>'}
+ return `<div class="exercise goal-row ${allowDrag?'drag-item':''}" data-ex="${id}">${allowDrag?`<div class="exercise-head">${gripHtml('Trascina esercizio','data-kind="modal-scheduled"')}<h3>${esc(e.name)}</h3></div>`:`<h3>${esc(e.name)}</h3>`}${body}</div>`}).join('')||'<div class="empty">Questa scheda non contiene esercizi.</div>'}
 function collectGoals(){document.querySelectorAll('#goalBox .goal-row').forEach(r=>{const o={};r.querySelectorAll('[data-g]').forEach(i=>o[i.dataset.g]=i.value);goalCache[r.dataset.ex]=o})}
-function refreshGoals(){collectGoals();const pid=$('schedulePlan').value;seedGoalCache(pid);$('goalBox').innerHTML=goalFieldsHtml(pid)}
+function refreshGoals(customOrder,allowDrag=false){collectGoals();const pid=$('schedulePlan').value;seedGoalCache(pid);$('goalBox').innerHTML=goalFieldsHtml(pid,customOrder,allowDrag);if(allowDrag)bindDragHandles($('goalBox'))}
 function finalGoals(planId){collectGoals();const p=db.plans.find(x=>x.id===planId),out={};(p?.exerciseIds||[]).forEach(id=>{const g=goalCache[id];if(g&&Object.values(g).some(v=>v))out[id]=g});return out}
 function goalText(g,ex){if(isRun(ex))return runText(g);return `Kg: ${g.kg?esc(g.kg):'—'} · Rip.: ${g.reps?esc(g.reps):'—'}${g.rest?' · rec '+esc(fmtRest(g.rest)):''}`}
-function goalLines(sc){const p=db.plans.find(x=>x.id===sc.planId);const ids=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];sc.exerciseIds=ids;return ids.map((id,i)=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=sc.goals?.[id];return `<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${g?`🎯 ${esc(e.name)}: ${goalText(g,e)}`:`${esc(e.name)}`}</span></div>`}).join('')} 
+function goalLines(sc){const p=db.plans.find(x=>x.id===sc.planId);const ids=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];sc.exerciseIds=ids;return ids.map(id=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=sc.goals?.[id];return `<div class="small" style="margin-top:6px">${g?`🎯 ${esc(e.name)}: ${goalText(g,e)}`:`${esc(e.name)}`}</div>`}).join('')} 
 function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;goalCache=JSON.parse(JSON.stringify(x.goals||{}));seedGoalCache(x.planId);
- openModal('Modifica programmazione',`<label>Data</label><input id="scheduleDate" type="date" value="${x.date}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals()">${db.plans.map(p=>`<option value="${p.id}" ${p.id===x.planId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{const d=$('scheduleDate').value,pid=$('schedulePlan').value;if(!d||d<today()){alert('Puoi programmare solo da oggi in avanti.');return false}x.date=d;if(x.planId!==pid)x.exerciseIds=[...(db.plans.find(p=>p.id===pid)?.exerciseIds||[])];x.planId=pid;x.goals=finalGoals(pid);selectedDate=d;calDate=new Date(d+'T12:00:00');save()});refreshGoals()}
+ openModal('Modifica programmazione',`<label>Data</label><input id="scheduleDate" type="date" value="${x.date}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,true)">${db.plans.map(p=>`<option value="${p.id}" ${p.id===x.planId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{
+   const d=$('scheduleDate').value,pid=$('schedulePlan').value;
+   if(!d||d<today()){alert('Puoi programmare solo da oggi in avanti.');return false}
+   x.date=d;
+   if(x.planId!==pid){
+     x.exerciseIds=[...(db.plans.find(p=>p.id===pid)?.exerciseIds||[])];
+   }else{
+     const domIds=[...document.querySelectorAll('#goalBox .goal-row')].map(r=>r.dataset.ex).filter(Boolean);
+     if(domIds.length)x.exerciseIds=domIds;
+   }
+   x.planId=pid;
+   x.goals=finalGoals(pid);
+   selectedDate=d;calDate=new Date(d+'T12:00:00');save()
+ });
+ refreshGoals(x.exerciseIds,true)
+}
 function scheduleForSelected(){
  if(!db.plans.length){alert('Crea prima una scheda nella sezione Scheda.');return}
  goalCache={};
- openModal('Programma allenamento',`<label>Data</label><input id="scheduleDate" type="date" value="${selectedDate<today()?today():selectedDate}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals()">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{let date=$('scheduleDate').value,planId=$('schedulePlan').value;if(!date||!planId)return false;if(date<today()){alert('Puoi programmare solo da oggi in avanti.');return false}db.scheduled.push({id:uid(),date,planId,exerciseIds:[...(db.plans.find(p=>p.id===planId)?.exerciseIds||[])],goals:finalGoals(planId)});selectedDate=date;calDate=new Date(date+'T12:00:00');save()});refreshGoals()
+ openModal('Programma allenamento',`<label>Data</label><input id="scheduleDate" type="date" value="${selectedDate<today()?today():selectedDate}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals(null,false)">${db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{let date=$('scheduleDate').value,planId=$('schedulePlan').value;if(!date||!planId)return false;if(date<today()){alert('Puoi programmare solo da oggi in avanti.');return false}db.scheduled.push({id:uid(),date,planId,exerciseIds:[...(db.plans.find(p=>p.id===planId)?.exerciseIds||[])],goals:finalGoals(planId)});selectedDate=date;calDate=new Date(date+'T12:00:00');save()});refreshGoals(null,false)
 }
 function removeSchedule(id){db.scheduled=db.scheduled.filter(x=>x.id!==id);save()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitlog-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}

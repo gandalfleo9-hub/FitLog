@@ -1,4 +1,4 @@
-FitLog — aggiornamento con maniglione su binari verticali
+FitLog — aggiornamento riordino esercizi
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,8 +6,8 @@ FitLog — aggiornamento con maniglione su binari verticali
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Afferrando il maniglione a tre lineette orizzontali, l'esercizio scorre lungo binari verticali bloccati in orizzontale.
-- Mentre trascini un esercizio, gli altri esercizi della lista si spostano animatamente in tempo reale mostrando esattamente dove andrà a posizionarsi.
-- Funziona nelle schede, negli allenamenti già registrati (Svolto) e in quelli programmati (Programmato).
+- Trascinamento vincolato strettamente all'interno della lista (non esce né si sovrappone al titolo della scheda o ad altri riquadri).
+- Quando sposti un esercizio verso l'alto o verso il basso, gli altri esercizi scattano ordinatamente di una casella prendendo il posto esatto del precedente senza sovrapporsi.
+- Per gli allenamenti già registrati (Svolto) e programmati (Programmato), il maniglione per riordinare gli esercizi compare esclusivamente aprendo la modifica tramite l'icona della matita.
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
