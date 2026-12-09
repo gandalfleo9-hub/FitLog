@@ -177,12 +177,12 @@ function loadPlanExercises(){
    let wrap=document.createElement('div');wrap.className='exercise';wrap.dataset.exercise=id;
    const run=isRun(e);if(run)wrap.dataset.run='1';
    wrap.innerHTML=`<h3>${esc(e.name)}</h3>${g?`<div class="small" style="margin:-4px 0 8px;color:#e3a0b0">🎯 Obiettivo: ${goalText(g,e)}</div>`:''}`+(run?`<div class="exercise-grid" style="grid-template-columns:1fr 1fr">
-   <div><label>Ritmo (min/km)</label><input class="pace" ${TI} placeholder="${esc(g?.pace||'5:30')}"></div>
-   <div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" placeholder="${esc(g?.km||'0')}"></div>
+   <div><label>Ritmo (min/km)</label><input class="pace" ${TI} value="${esc(g?.pace||'')}" placeholder="5:30"></div>
+   <div><label>Km percorsi</label><input class="km" type="number" inputmode="decimal" min="0" step=".01" value="${esc(g?.km||'')}" placeholder="0"></div>
    </div>`:`<div class="exercise-grid">
-   <div><label>Kg</label><input class="kg" type="number" inputmode="decimal" min="0" step=".5" placeholder="${esc(g?.kg||'0')}"></div>
-   <div><label>Ripetizioni</label><input class="reps" type="number" inputmode="numeric" min="0" step="1" placeholder="${esc(g?.reps||'0')}"></div>
-   <div><label>Recupero (m:ss)</label><input class="rest" ${TI} placeholder="${esc(fmtRest(g?.rest)||'0:45')}"></div>
+   <div><label>Kg</label><input class="kg" type="number" inputmode="decimal" min="0" step=".5" value="${esc(g?.kg||'')}" placeholder="0"></div>
+   <div><label>Ripetizioni</label><input class="reps" type="number" inputmode="numeric" min="0" step="1" value="${esc(g?.reps||'')}" placeholder="0"></div>
+   <div><label>Recupero (m:ss)</label><input class="rest" ${TI} value="${esc(fmtRest(g?.rest)||'')}" placeholder="0:45"></div>
    </div>`)+`<label>Note (facoltative)</label><input class="note" placeholder="Es. ultima serie a cedimento">`;
    $('sessionExercises').appendChild(wrap);
  });
