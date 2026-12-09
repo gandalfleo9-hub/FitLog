@@ -45,7 +45,21 @@ dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);bor
 .day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.day-head h3{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:0}.prog{min-height:34px;padding:5px 18px;font-size:11.5px}.item b{color:var(--txt);font-size:18px;line-height:1.2}.item .ib{width:32px;height:32px;min-height:32px;border-radius:9px}.item .ib svg{width:16px;height:16px}.rel{position:relative}.last-ex{padding-right:86px}.del-abs{position:absolute;right:0;bottom:6px;min-height:28px;padding:3px 12px;font-size:13px;border-radius:9px}.ib{width:40px;min-height:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0;border-radius:10px;flex:none}.nw{flex-wrap:nowrap}.nw b,.nw h3{min-width:0;overflow-wrap:anywhere}.push{margin-left:auto}.tag-done{background:#17301f;color:#8fd9a8}.tag-plan{background:#3a1b25;color:#e3a0b0}.logo{width:26px;height:26px;vertical-align:-4px;margin-right:8px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.quick button{padding:12px 4px;font-size:11.5px;letter-spacing:.03em;line-height:1.25}.stat b.date{font-size:20px}.search-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}.search-row button{white-space:nowrap;padding:11px 12px}.plan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.plan-actions button{padding:10px 6px;font-size:12px;line-height:1.25}.ex-row{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;margin:0 0 7px}.ex-row button{padding:9px 11px}#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#512632;color:#f5e9ec;border:1px solid #79404f;padding:11px 18px;border-radius:12px;font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{padding:16px;text-align:center;color:var(--muted);background:var(--panel);border-radius:12px}
 @media(max-width:480px){.ex-row{grid-template-columns:1fr auto}.ex-row input:first-child{grid-column:1/-1}}
-.ex-row.managed-ex-item input:first-child,.ex-row.add-ex input:first-child{grid-column:auto}.order-controls{display:flex;flex-direction:column;gap:3px;margin-left:auto;flex:none}.order-btn{width:26px;height:22px;min-height:22px;padding:0;border-radius:6px;font-size:12px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0}.order-btn:disabled{opacity:.22}.plan-ex-row{display:flex;gap:8px;align-items:center;padding:5px 3px;border-bottom:1px solid #43262e66}.plan-ex-row>span{flex:1;min-width:0}.summary-ex-row{display:flex;align-items:center;gap:8px;margin-top:6px}.summary-ex-row .summary-ex-text{flex:1;min-width:0}.ex-del{width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:14px;letter-spacing:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ex-row.managed-ex-item input:first-child,.ex-row.add-ex input:first-child{grid-column:auto}
+.plan-ex-row{display:flex;gap:8px;align-items:center;padding:5px 3px;border-bottom:1px solid #43262e66}
+.plan-ex-row>span{flex:1;min-width:0}
+.order-controls{display:flex;flex-direction:row;gap:4px;margin-left:auto;flex:none}
+.order-btn{width:26px;height:24px;min-height:24px;padding:0;border-radius:6px;font-size:12px;line-height:1;letter-spacing:0;display:flex;align-items:center;justify-content:center;background:#211619;border:1px solid var(--line);color:#d7b8c0}
+.order-btn:disabled{opacity:.22}
+.summary-ex-row{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;transition:background .15s,border-color .15s}
+.summary-ex-row .summary-ex-text{flex:1;min-width:0}
+.drag-handle{width:30px;height:28px;min-height:28px;padding:0;border-radius:7px;background:#211619;border:1px solid var(--line);color:#d7b8c0;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:0}
+.drag-handle:active,.dragging-handle{cursor:grabbing;background:#512632;border-color:#965568;color:#f5e9ec}
+.drag-source{opacity:.35;background:#2b171d;border-radius:8px}
+.drag-over-top{box-shadow:inset 0 2px 0 #d7b8c0}
+.drag-over-bottom{box-shadow:inset 0 -2px 0 #d7b8c0}
+.drag-ghost{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:#2b1920;border:1px solid #965568;border-radius:10px;padding:7px 10px;color:#f5e9ec;box-shadow:0 12px 28px #000b;display:flex;align-items:center;gap:8px;max-width:min(92vw,720px);transform:translate3d(0,0,0) scale(1.02)}
+.ex-del{width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:14px;letter-spacing:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:390px){.exercise-grid{gap:5px}.exercise-grid input{font-size:14px;padding:9px 4px}.day{min-height:42px}}
 </style>
 </head>
@@ -128,6 +142,7 @@ const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','d
 const fmt=s=>{if(!s)return '—';const[y,m,d]=s.split('-').map(Number);return `${d} ${MESI[m-1]} ${y}`};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800)}
 const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const GRIP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defaults=[['Panca piana bilanciere','Petto'],['Panca inclinata manubri','Petto'],['Croci ai cavi','Petto'],['Lat machine','Schiena'],['Rematore bilanciere','Schiena'],['Pulley basso','Schiena'],['Military press','Spalle'],['Alzate laterali','Spalle'],['Curl bilanciere','Bicipiti'],['Curl manubri','Bicipiti'],['Push down','Tricipiti'],['French press','Tricipiti'],['Squat','Gambe'],['Leg press','Gambe'],['Leg curl','Gambe'],['Stacco rumeno','Gambe'],['Calf raise','Polpacci'],['Plank','Addome'],['Corsa','Cardio'],['Crunch','Addome']];
 let db=JSON.parse(localStorage.getItem('fitlog-v1')||'null')||{exercises:defaults.map(([name,muscle])=>({id:uid(),name,muscle,equipment:''})),plans:[],sessions:[]};
@@ -142,6 +157,135 @@ function save(){pruneScheduled();localStorage.setItem('fitlog-v1',JSON.stringify
 function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name!=='calendar')pickingDate=false;if(name==='calendar')renderCalendar();if(name==='plans')renderPlans();if(name==='home')renderHome()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function openModal(title,body,onSave){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').showModal();$('modalForm').onsubmit=e=>{e.preventDefault();if(onSave()===false)return;$('modal').close()}}
+
+// Trascinamento tramite maniglione a 3 lineette parallele (mouse + touch / pointer events)
+let dragState=null;
+function clearDragMarkers(){
+  document.querySelectorAll('.drag-source,.drag-over-top,.drag-over-bottom,.dragging-handle').forEach(el=>{
+    el.classList.remove('drag-source','drag-over-top','drag-over-bottom','dragging-handle');
+  });
+  if(dragState?.ghost){dragState.ghost.remove()}
+}
+function handleGripPointerDown(e,meta){
+  if(e.button!==undefined&&e.button!==0)return;
+  const handleEl=e.currentTarget;
+  const rowEl=handleEl.closest('[data-drag-idx]');
+  if(!rowEl)return;
+  const containerEl=rowEl.parentElement;
+  if(!containerEl)return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  const rect=rowEl.getBoundingClientRect();
+  const ghost=document.createElement('div');
+  ghost.className='drag-ghost';
+  ghost.style.width=rect.width+'px';
+  ghost.innerHTML=`<span class="drag-handle dragging-handle">${GRIP}</span><span class="small" style="color:#f5e9ec;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rowEl.querySelector('.summary-ex-text')?.textContent||'Esercizio')}</span>`;
+  document.body.appendChild(ghost);
+
+  const offsetY=e.clientY-rect.top;
+  const offsetX=e.clientX-rect.left;
+  const positionGhost=(clientX,clientY)=>{
+    ghost.style.transform=`translate3d(${Math.round(clientX-offsetX)}px,${Math.round(clientY-offsetY)}px,0) scale(1.02)`;
+  };
+  positionGhost(e.clientX,e.clientY);
+
+  rowEl.classList.add('drag-source');
+  handleEl.classList.add('dragging-handle');
+
+  dragState={
+    ...meta,
+    fromIndex:+rowEl.dataset.dragIdx,
+    targetIndex:+rowEl.dataset.dragIdx,
+    placeAfter:false,
+    rowEl,
+    containerEl,
+    ghost,
+    positionGhost
+  };
+
+  window.addEventListener('pointermove',onDragPointerMove,{passive:false});
+  window.addEventListener('pointerup',onDragPointerUp);
+  window.addEventListener('pointercancel',onDragPointerUp);
+}
+function onDragPointerMove(e){
+  if(!dragState)return;
+  e.preventDefault();
+  dragState.positionGhost(e.clientX,e.clientY);
+
+  const rows=[...dragState.containerEl.querySelectorAll('[data-drag-idx]')];
+  rows.forEach(r=>r.classList.remove('drag-over-top','drag-over-bottom'));
+
+  let chosenIdx=dragState.fromIndex;
+  let after=false;
+  for(const r of rows){
+    const b=r.getBoundingClientRect();
+    const mid=b.top+b.height/2;
+    if(e.clientY<=b.bottom){
+      chosenIdx=+r.dataset.dragIdx;
+      after=e.clientY>mid;
+      r.classList.add(after?'drag-over-bottom':'drag-over-top');
+      break;
+    }
+  }
+  if(rows.length&&e.clientY>rows[rows.length-1].getBoundingClientRect().bottom){
+    chosenIdx=+rows[rows.length-1].dataset.dragIdx;
+    after=true;
+    rows[rows.length-1].classList.add('drag-over-bottom');
+  }
+  dragState.targetIndex=chosenIdx;
+  dragState.placeAfter=after;
+}
+function onDragPointerUp(){
+  if(!dragState)return;
+  const st=dragState;
+  window.removeEventListener('pointermove',onDragPointerMove);
+  window.removeEventListener('pointerup',onDragPointerUp);
+  window.removeEventListener('pointercancel',onDragPointerUp);
+  clearDragMarkers();
+  dragState=null;
+
+  let insertAt=st.targetIndex+(st.placeAfter?1:0);
+  if(st.fromIndex<insertAt)insertAt--;
+  const count=st.containerEl.querySelectorAll('[data-drag-idx]').length;
+  insertAt=Math.max(0,Math.min(count-1,insertAt));
+
+  if(insertAt!==st.fromIndex){
+    if(st.kind==='plan'){
+      const p=db.plans.find(x=>x.id===st.planId);
+      if(p?.exerciseIds){
+        const arr=[...p.exerciseIds];
+        const [moved]=arr.splice(st.fromIndex,1);
+        arr.splice(insertAt,0,moved);
+        p.exerciseIds=arr;
+        save();
+      }
+    }else if(st.kind==='session'){
+      const s=db.sessions.find(x=>x.id===st.sessionId);
+      if(s?.exercises){
+        const arr=[...s.exercises];
+        const [moved]=arr.splice(st.fromIndex,1);
+        arr.splice(insertAt,0,moved);
+        s.exercises=arr;
+        save();
+      }
+    }else if(st.kind==='scheduled'){
+      const sc=db.scheduled.find(x=>x.id===st.schedId);
+      if(sc){
+        const p=db.plans.find(x=>x.id===sc.planId);
+        const arr=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];
+        const [moved]=arr.splice(st.fromIndex,1);
+        arr.splice(insertAt,0,moved);
+        sc.exerciseIds=arr;
+        save();
+      }
+    }
+  }
+}
+function gripHtml(ariaLabel){
+  return `<button type="button" class="drag-handle" aria-label="${esc(ariaLabel)}" title="Tieni premuto e trascina per spostare">${GRIP}</button>`;
+}
+
 let selIds=new Set();
 function exRowsHtml(){const ordered=[...selIds].map(id=>db.exercises.find(e=>e.id===id)).filter(Boolean);const rest=db.exercises.filter(e=>!selIds.has(e.id));return [...ordered,...rest].map(e=>{const selected=selIds.has(e.id),idx=[...selIds].indexOf(e.id);return `<div class="ex-item plan-ex-row" data-name="${esc(e.name.toLowerCase())}"><input type="checkbox" class="plan-ex" value="${e.id}" style="width:auto" ${selected?'checked':''}><span>${esc(e.name)}</span><div class="order-controls"><button type="button" class="order-btn" aria-label="Sposta su" ${!selected||idx===0?'disabled':''} onclick="movePlanSelection('${e.id}',-1)">▲</button><button type="button" class="order-btn" aria-label="Sposta giù" ${!selected||idx===selIds.size-1?'disabled':''} onclick="movePlanSelection('${e.id}',1)">▼</button></div></div>`}).join('')||'<div class="empty">Nessun esercizio. Usa “Gestisci”.</div>'} 
 function movePlanSelection(id,delta){const a=[...selIds],i=a.indexOf(id),j=i+delta;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];selIds=new Set(a);bindExList()}
@@ -157,9 +301,27 @@ function editExercise(id,k,v){const e=db.exercises.find(x=>x.id===id);if(!e)retu
 function removeExercise(id){if(!confirm('Eliminare questo esercizio? Verrà tolto anche dalle schede.'))return;db.exercises=db.exercises.filter(e=>e.id!==id);db.plans.forEach(p=>p.exerciseIds=(p.exerciseIds||[]).filter(x=>x!==id));selIds.delete(id);save();renderExerciseManager()}
 function closeExerciseManager(){$('modal2').close();bindExList()}
 function deletePlan(id){if(confirm('Eliminare questa scheda?')){db.plans=db.plans.filter(p=>p.id!==id);save()}}
-function movePlanExercise(planId,exerciseId,delta){const p=db.plans.find(x=>x.id===planId);if(!p)return;const a=p.exerciseIds||[],i=a.indexOf(exerciseId),j=i+delta;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];p.exerciseIds=a;save()}
+
+function bindDragHandles(rootEl){
+  rootEl.querySelectorAll('.drag-handle[data-kind]').forEach(btn=>{
+    const meta={
+      kind:btn.dataset.kind,
+      planId:btn.dataset.planId,
+      sessionId:btn.dataset.sessionId,
+      schedId:btn.dataset.schedId
+    };
+    btn.onpointerdown=e=>handleGripPointerDown(e,meta);
+  });
+}
+
 function renderPlans(){
- $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id,i)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row"><span class="summary-ex-text small">${esc(ex.name)}</span><div class="order-controls"><button class="order-btn" aria-label="Sposta su" ${i===0?'disabled':''} onclick="movePlanExercise('${p.id}','${id}',-1)">▲</button><button class="order-btn" aria-label="Sposta giù" ${i===(p.exerciseIds||[]).length-1?'disabled':''} onclick="movePlanExercise('${p.id}','${id}',1)">▼</button></div></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea scheda”.</div>';
+ $('planList').innerHTML=db.plans.length?db.plans.map(p=>`<div class="card"><div class="row between nw"><div class="row nw" style="min-width:0"><h3 style="margin:0">${esc(p.name)}</h3><button class="ib" aria-label="Modifica scheda" onclick="openPlanCreator('${p.id}')">${PEN}</button></div><span class="small" style="white-space:nowrap">${(p.exerciseIds||[]).length} ${(p.exerciseIds||[]).length===1?'esercizio':'esercizi'}</span></div><div class="plan-ex-sortable" style="margin:8px 0 12px">${(p.exerciseIds||[]).map((id,i)=>{const ex=db.exercises.find(e=>e.id===id);return ex?`<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex.name)}</span></div>`:''}).join('')||'<div class="small">Nessun esercizio selezionato</div>'}</div>${p.notes?.trim()?`<div class="plan-notes-overlay" style="position:relative;margin:-2px 0 12px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:8px;background:rgba(128,128,128,.12);font-size:.9em;white-space:pre-wrap">${esc(p.notes)}</div>`:''}<div class="row between nw"><button onclick="selectPlan('${p.id}')">Seleziona</button><button class="danger" onclick="deletePlan('${p.id}')">Elimina</button></div></div>`).join(''):'<div class="empty">Non hai ancora creato una scheda. Tocca “Crea scheda”.</div>';
+ $('planList').querySelectorAll('.plan-ex-sortable').forEach((box,pIdx)=>{
+   const planId=db.plans[pIdx]?.id;
+   if(!planId)return;
+   box.querySelectorAll('.drag-handle').forEach(h=>{h.dataset.kind='plan';h.dataset.planId=planId});
+ });
+ bindDragHandles($('planList'));
  const cur=$('sessionPlan').value;$('sessionPlan').innerHTML='<option value="">Scegli una scheda</option>'+db.plans.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('sessionPlan').value=db.plans.some(p=>p.id===cur)?cur:'';
 }
 let pendingSched=null,fromCal=false;
@@ -178,7 +340,6 @@ function loadPlanExercises(){
  const exerciseOrder=sc?.exerciseIds||p.exerciseIds||[];
  exerciseOrder.forEach(id=>{
    let e=db.exercises.find(x=>x.id===id);if(!e)return;
-   let old=[...db.sessions].reverse().flatMap(s=>s.exercises||[]).find(x=>x.exerciseId===id);
    const g=sc?.goals?.[id];
    let wrap=document.createElement('div');wrap.className='exercise';wrap.dataset.exercise=id;
    const run=isRun(e);if(run)wrap.dataset.run='1';
@@ -192,7 +353,7 @@ function loadPlanExercises(){
    </div>`)+`<label>Note (facoltative)</label><input class="note" placeholder="Es. ultima serie a cedimento">`;
    $('sessionExercises').appendChild(wrap);
  });
- if(!p.exerciseIds?.length)$('sessionExercises').innerHTML='<div class="empty">Questa scheda non contiene esercizi. Modificala per aggiungerli.</div>';
+ if(!exerciseOrder.length)$('sessionExercises').innerHTML='<div class="empty">Questa scheda non contiene esercizi. Modificala per aggiungerli.</div>';
 }
 function saveSession(){
  let p=db.plans.find(x=>x.id===$('sessionPlan').value);
@@ -226,9 +387,17 @@ function selectDay(date){selectedDate=date;renderCalendar();if(pickingDate){pick
 function renderSelectedDay(){
  $('dayTitle').textContent=fmt(selectedDate);
  let sessions=db.sessions.filter(s=>s.date===selectedDate),plans=db.scheduled.filter(s=>s.date===selectedDate),html='';
- sessions.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);const nEx=(s.exercises||[]).length;html+=`<div class="item rel"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Allenamento')}</b><button class="ib" aria-label="Modifica allenamento" onclick="editSession('${s.id}')">${PEN}</button></div><span class="pill tag-done">Svolto</span></div>${(s.exercises||[]).map((e,i)=>{let ex=db.exercises.find(x=>x.id===e.exerciseId);let sets=e.sets||[];return `<div class="summary-ex-row"><span class="summary-ex-text small">${esc(ex?.name||'Esercizio')}: ${e.run?runText(e.run):sets.map(x=>`Kg: ${esc(x.kg||'—')} · Rip.: ${esc(x.reps||'—')}`).join(' / ')}${e.restMin?` · rec ${esc(fmtRest(e.restMin))}`:''}${e.note?` · ${esc(e.note)}`:''}</span><div class="order-controls"><button class="order-btn" aria-label="Sposta su" ${i===0?'disabled':''} onclick="moveSessionExercise('${s.id}',${i},-1)">▲</button><button class="order-btn" aria-label="Sposta giù" ${i===nEx-1?'disabled':''} onclick="moveSessionExercise('${s.id}',${i},1)">▼</button></div></div>`}).join('')}${nEx?`<button class="danger del-abs" onclick="removeSession('${s.id}')">Elimina</button>`:`<div class="row nw" style="margin-top:10px"><button class="danger push" onclick="removeSession('${s.id}')">Elimina</button></div>`}</div>`});
- plans.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b><button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button></div><span class="pill tag-plan">Programmato</span></div>${goalLines(s)}<div class="row between" style="margin-top:10px"><button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button><button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`});
+ sessions.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);const nEx=(s.exercises||[]).length;html+=`<div class="item rel"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Allenamento')}</b><button class="ib" aria-label="Modifica allenamento" onclick="editSession('${s.id}')">${PEN}</button></div><span class="pill tag-done">Svolto</span></div><div class="cal-sortable" data-kind="session" data-session-id="${s.id}" style="margin-top:6px">${(s.exercises||[]).map((e,i)=>{let ex=db.exercises.find(x=>x.id===e.exerciseId);let sets=e.sets||[];return `<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${esc(ex?.name||'Esercizio')}: ${e.run?runText(e.run):sets.map(x=>`Kg: ${esc(x.kg||'—')} · Rip.: ${esc(x.reps||'—')}`).join(' / ')}${e.restMin?` · rec ${esc(fmtRest(e.restMin))}`:''}${e.note?` · ${esc(e.note)}`:''}</span></div>`}).join('')}</div>${nEx?`<button class="danger del-abs" onclick="removeSession('${s.id}')">Elimina</button>`:`<div class="row nw" style="margin-top:10px"><button class="danger push" onclick="removeSession('${s.id}')">Elimina</button></div>`}</div>`});
+ plans.forEach(s=>{let p=db.plans.find(x=>x.id===s.planId);html+=`<div class="item"><div class="row between nw"><div class="row nw" style="min-width:0"><b>${esc(p?.name||'Scheda')}</b><button class="ib" aria-label="Modifica programmazione" onclick="editScheduled('${s.id}')">${PEN}</button></div><span class="pill tag-plan">Programmato</span></div><div class="cal-sortable" data-kind="scheduled" data-sched-id="${s.id}" style="margin-top:6px">${goalLines(s)}</div><div class="row between" style="margin-top:10px"><button onclick="registerFromCalendar('${s.planId}','${s.id}')">Registra allenamento</button><button class="danger push" onclick="removeSchedule('${s.id}')">Annulla</button></div></div>`});
  $('daySessions').innerHTML=html||'<span class="muted">Nessun allenamento per questa data.</span>';
+ $('daySessions').querySelectorAll('.cal-sortable').forEach(box=>{
+   box.querySelectorAll('.drag-handle').forEach(h=>{
+     h.dataset.kind=box.dataset.kind;
+     if(box.dataset.sessionId)h.dataset.sessionId=box.dataset.sessionId;
+     if(box.dataset.schedId)h.dataset.schedId=box.dataset.schedId;
+   });
+ });
+ bindDragHandles($('daySessions'));
 }
 function removeSession(id){if(confirm('Eliminare questo allenamento registrato?')){db.sessions=db.sessions.filter(x=>x.id!==id);save()}}
 function editSession(id){const s=db.sessions.find(x=>x.id===id);if(!s)return;
@@ -269,9 +438,7 @@ function collectGoals(){document.querySelectorAll('#goalBox .goal-row').forEach(
 function refreshGoals(){collectGoals();const pid=$('schedulePlan').value;seedGoalCache(pid);$('goalBox').innerHTML=goalFieldsHtml(pid)}
 function finalGoals(planId){collectGoals();const p=db.plans.find(x=>x.id===planId),out={};(p?.exerciseIds||[]).forEach(id=>{const g=goalCache[id];if(g&&Object.values(g).some(v=>v))out[id]=g});return out}
 function goalText(g,ex){if(isRun(ex))return runText(g);return `Kg: ${g.kg?esc(g.kg):'—'} · Rip.: ${g.reps?esc(g.reps):'—'}${g.rest?' · rec '+esc(fmtRest(g.rest)):''}`}
-function goalLines(sc){const p=db.plans.find(x=>x.id===sc.planId);const ids=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];sc.exerciseIds=ids;return ids.map((id,i)=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=sc.goals?.[id];return `<div class="summary-ex-row"><span class="summary-ex-text small">${g?`🎯 ${esc(e.name)}: ${goalText(g,e)}`:`${esc(e.name)}`}</span><div class="order-controls"><button class="order-btn" aria-label="Sposta su" ${i===0?'disabled':''} onclick="moveScheduledExercise('${sc.id}','${id}',-1)">▲</button><button class="order-btn" aria-label="Sposta giù" ${i===ids.length-1?'disabled':''} onclick="moveScheduledExercise('${sc.id}','${id}',1)">▼</button></div></div>`}).join('')} 
-function moveSessionExercise(sessionId,index,delta){const s=db.sessions.find(x=>x.id===sessionId);if(!s)return;const a=s.exercises||[],j=index+delta;if(j<0||j>=a.length)return;[a[index],a[j]]=[a[j],a[index]];save()}
-function moveScheduledExercise(schedId,exerciseId,delta){const s=db.scheduled.find(x=>x.id===schedId);if(!s)return;const p=db.plans.find(x=>x.id===s.planId);const a=s.exerciseIds||[...(p?.exerciseIds||Object.keys(s.goals||{}))],i=a.indexOf(exerciseId),j=i+delta;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];s.exerciseIds=a;save()}
+function goalLines(sc){const p=db.plans.find(x=>x.id===sc.planId);const ids=[...(sc.exerciseIds||p?.exerciseIds||Object.keys(sc.goals||{}))];sc.exerciseIds=ids;return ids.map((id,i)=>{const e=db.exercises.find(x=>x.id===id);if(!e)return '';const g=sc.goals?.[id];return `<div class="summary-ex-row" data-drag-idx="${i}">${gripHtml('Trascina esercizio')}<span class="summary-ex-text small">${g?`🎯 ${esc(e.name)}: ${goalText(g,e)}`:`${esc(e.name)}`}</span></div>`}).join('')} 
 function editScheduled(id){const x=db.scheduled.find(v=>v.id===id);if(!x)return;goalCache=JSON.parse(JSON.stringify(x.goals||{}));seedGoalCache(x.planId);
  openModal('Modifica programmazione',`<label>Data</label><input id="scheduleDate" type="date" value="${x.date}" min="${today()}" required><label>Scheda</label><select id="schedulePlan" required onchange="refreshGoals()">${db.plans.map(p=>`<option value="${p.id}" ${p.id===x.planId?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${goalSectionHtml()}`,()=>{const d=$('scheduleDate').value,pid=$('schedulePlan').value;if(!d||d<today()){alert('Puoi programmare solo da oggi in avanti.');return false}x.date=d;if(x.planId!==pid)x.exerciseIds=[...(db.plans.find(p=>p.id===pid)?.exerciseIds||[])];x.planId=pid;x.goals=finalGoals(pid);selectedDate=d;calDate=new Date(d+'T12:00:00');save()});refreshGoals()}
 function scheduleForSelected(){

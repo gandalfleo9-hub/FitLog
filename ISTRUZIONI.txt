@@ -1,4 +1,4 @@
-FitLog — aggiornamento con riordino degli esercizi
+FitLog — aggiornamento con maniglione per riordino esercizi
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,9 +6,8 @@ FitLog — aggiornamento con riordino degli esercizi
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Nelle schede puoi spostare gli esercizi verso l'alto o verso il basso con i piccoli pulsanti sulla destra.
-- Puoi riordinare gli esercizi anche nella schermata di modifica della scheda.
-- Nel calendario puoi riordinare gli esercizi delle sessioni già registrate e degli allenamenti programmati.
+- Nelle schede puoi premere, tenere premuto e trascinare il maniglione a tre lineette orizzontali accanto a ciascun esercizio per riposizionarlo.
+- Nel calendario puoi riposizionare con lo stesso maniglione gli esercizi sia degli allenamenti già registrati (Svolto) sia degli allenamenti programmati (Programmato).
 - L'ordine viene salvato automaticamente.
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
