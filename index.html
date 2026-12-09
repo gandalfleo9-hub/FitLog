@@ -196,6 +196,7 @@ function handleGripPointerDown(e,meta){
 
   rowEl.classList.add('is-dragging');
   handleEl.classList.add('dragging-handle');
+  try{if(e.pointerId!==undefined)handleEl.setPointerCapture(e.pointerId)}catch(_){}
 
   items.forEach(el=>{
     el.style.transform='translate3d(0,0,0)';
@@ -250,36 +251,36 @@ function onDragPointerMove(e){
   const draggedBottom=draggedTop+st.slots[st.fromIndex].height;
   const draggedCenterY=draggedTop+(st.slots[st.fromIndex].height/2);
 
-  // Calcola l'indice di destinazione valutando la posizione corrente degli altri elementi
-  // (uno scatto alla volta per evitare salti multipli o oscillazioni)
-  const currentTops=computeSlotLayout(st,st.targetIndex);
   let newTarget=st.targetIndex;
 
-  if(newTarget>0){
+  // Spostamento verso l'alto: scatta appena il bordo superiore (o il centro) dell'elemento trascinato
+  // supera la metà dell'elemento soprastante, così il primo esercizio scende sempre di 1 posto
+  // prima che l'elemento trascinato tocchi il limite superiore del binario.
+  while(newTarget>0){
+    const currentTops=computeSlotLayout(st,newTarget);
     const prevOrigIdx=newTarget<=st.fromIndex?newTarget-1:newTarget;
     const prevTop=currentTops[prevOrigIdx];
     const prevHeight=st.slots[prevOrigIdx].height;
     const prevCenter=prevTop+prevHeight/2;
-    // Per raggiungere il primo posto (prevOrigIdx === 0) basta avvicinarsi al bordo superiore
-    // oltre che superare la metà, così anche riquadri alti fanno scendere il primo elemento.
-    const triggerUp=prevOrigIdx===0
-      ?(draggedCenterY<prevCenter || draggedTop<=prevTop+Math.min(18,prevHeight*0.35))
-      :(draggedCenterY<prevCenter);
-    if(triggerUp){
+    if(draggedTop<prevCenter || draggedCenterY<prevCenter){
       newTarget--;
+    }else{
+      break;
     }
   }
 
-  if(newTarget<st.slots.length-1){
+  // Spostamento verso il basso: scatta appena il bordo inferiore (o il centro) supera la metà
+  // dell'elemento sottostante.
+  while(newTarget<st.slots.length-1){
+    const currentTops=computeSlotLayout(st,newTarget);
     const nextOrigIdx=newTarget<st.fromIndex?newTarget:newTarget+1;
     const nextTop=currentTops[nextOrigIdx];
     const nextHeight=st.slots[nextOrigIdx].height;
     const nextCenter=nextTop+nextHeight/2;
-    const triggerDown=nextOrigIdx===st.slots.length-1
-      ?(draggedCenterY>nextCenter || draggedBottom>=nextTop+nextHeight-Math.min(18,nextHeight*0.35))
-      :(draggedCenterY>nextCenter);
-    if(triggerDown){
+    if(draggedBottom>nextCenter || draggedCenterY>nextCenter){
       newTarget++;
+    }else{
+      break;
     }
   }
 

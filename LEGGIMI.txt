@@ -1,4 +1,4 @@
-FitLog — aggiornamento binari verticali e prima posizione
+FitLog — aggiornamento soglia scorrimento verso il primo esercizio
 
 1. Estrai questo ZIP.
 2. Carica nella root del repository GitHub Pages tutti i file inclusi, sostituendo quelli esistenti.
@@ -6,8 +6,7 @@ FitLog — aggiornamento binari verticali e prima posizione
 4. Riapri FitLog. Se mostra ancora la vecchia versione, chiudi completamente la PWA e riaprila; se necessario ricarica la pagina.
 
 Novità:
-- Corsa dell'elemento trascinato bloccata dentro i binari della propria lista (`overflow: hidden` sul contenitore + blocco dei limiti superiore e inferiore), senza uscire né sovrapporsi al titolo o ad altri riquadri.
-- Quando trascini un esercizio verso l'alto fino al primo elemento, questo scende esattamente di 1 posizione facendo scalare gli altri di conseguenza.
-- Per allenamenti registrati (Svolto) e programmati (Programmato), il maniglione compare esclusivamente nella finestra di modifica tramite matita.
+- Lo scambio verso l'alto ora scatta appena il bordo superiore dell'elemento trascinato raggiunge la metà dell'esercizio sopra di lui (incluso il primo della lista), facendolo scendere di 1 posizione precisa prima ancora di toccare il limite superiore del binario.
+- Tutti gli elementi restano rigorosamente vincolati nei binari della lista senza sovrapposizioni.
 
 I dati esistenti in localStorage vengono mantenuti. Non cancellare i dati del sito/browser.
